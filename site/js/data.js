@@ -25,6 +25,31 @@ export async function loadPlayer(name) {
   return player;
 }
 
+// ---- Rank view -----------------------------------------------------------
+// For ironman-type accounts the account's own table (ironman, HCIM, UIM) is
+// the rank that matters, so we swap it in as the main rank everywhere and
+// keep the regular-table rank as the secondary one (in `m`). Every page then
+// shows, sorts and diffs by the ironman rank without special cases.
+export const MODE_RANK_LABELS = {
+  ironman: ['Ironman rank', 'Iron'],
+  ironman_ex_hardcore: ['Ironman rank', 'Iron'],
+  hardcore: ['Hardcore rank', 'HCIM'],
+  ultimate: ['Ultimate rank', 'UIM'],
+};
+
+export function rankView(type, snapshots) {
+  const labels = MODE_RANK_LABELS[type];
+  if (!labels) return { snapshots, rankLabel: 'Rank', rankShort: 'Rank', secondaryLabel: null, secondaryShort: null };
+  const swapped = snapshots.map((snap) => {
+    if (!snap.m) return snap;
+    const s = {}; const a = {}; const m = {};
+    for (const [k, v] of Object.entries(snap.s)) { s[k] = [snap.m[k] ?? null, v[1], v[2]]; m[k] = v[0]; }
+    for (const [k, v] of Object.entries(snap.a)) { a[k] = [snap.m[k] ?? null, v[1]]; m[k] = v[0]; }
+    return { ...snap, s, a, m };
+  });
+  return { snapshots: swapped, rankLabel: labels[0], rankShort: labels[1], secondaryLabel: 'Regular rank', secondaryShort: 'Reg' };
+}
+
 // ---- Live lookup for accounts we don't track ---------------------------
 // The official Hiscores block browser requests, so live search goes through
 // the Wise Old Man API, which allows them.

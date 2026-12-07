@@ -83,7 +83,9 @@ export const TYPE_BADGE = {
 
 export function typeBadge(type) {
   const b = TYPE_BADGE[type] || TYPE_BADGE.unknown;
-  return `<span class="badge badge-${b.cls}">${b.label}</span>`;
+  const helmet = ['ironman', 'hardcore', 'ultimate'].includes(b.cls) && ICONS.has(`type_${b.cls}`)
+    ? `<img class="ico helmet" src="data/icons/type_${b.cls}.png" alt="">` : '';
+  return `<span class="badge badge-${b.cls}">${helmet}${b.label}</span>`;
 }
 
 export function timeAgo(iso) {

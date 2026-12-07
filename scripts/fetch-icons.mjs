@@ -18,7 +18,11 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 // Wiki file names to try for each key, best first.
 function candidates(key, name, kind) {
-  if (kind === 'pet') return [`${name}.png`, `${cap(name.toLowerCase())}.png`];
+  if (kind === 'type') return [name];
+  if (kind === 'pet') {
+    const pet = PETS.find((p) => p.name === name);
+    return [...(pet?.img || []), `${name}.png`, `${cap(name.toLowerCase())}.png`];
+  }
   if (kind === 'skill') return key === 'overall' ? ['Stats icon.png'] : [`${name} icon.png`];
   if (key.startsWith('clue_scrolls_')) {
     const tier = key.replace('clue_scrolls_', '');
@@ -82,6 +86,10 @@ async function main() {
     for (const k of Object.keys(last.a || {})) if (p.names?.[k]) wanted.set(k, { name: p.names[k], kind: 'activity' });
   }
   for (const pet of PETS) wanted.set(`pet_${slug(pet.name)}`, { name: pet.name, kind: 'pet' });
+  // Account type helmets (chat badges).
+  wanted.set('type_ironman', { name: 'Ironman chat badge.png', kind: 'type' });
+  wanted.set('type_hardcore', { name: 'Hardcore ironman chat badge.png', kind: 'type' });
+  wanted.set('type_ultimate', { name: 'Ultimate ironman chat badge.png', kind: 'type' });
 
   const now = Date.now();
   const todo = [...wanted].filter(([k]) => !manifest.icons[k] && !(manifest.misses[k] > now - RETRY_MS));

@@ -19,7 +19,7 @@ const dayLabel = (key) => {
 
 // Daily gains: stacked bars of XP by skill (top skills coloured, rest grouped),
 // with Overall rank as a line on the right axis (lower rank drawn higher).
-export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkills = 5 } = {}) {
+export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkills = 5, rankLabel = 'Overall rank' } = {}) {
   if (!series.length) { el.innerHTML = '<p class="muted">No history yet.</p>'; return; }
   const H = height;
   const iw = W - PAD.left - PAD.right;
@@ -80,7 +80,7 @@ export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkill
   svg += '</svg>';
 
   const legend = stackKeys.map((k, si) => `<span class="legend-item"><i class="swatch s${si}"></i>${k === '_other' ? 'Other skills' : esc(displayName(k, names))}</span>`).join('')
-    + (ranks.length > 1 ? '<span class="legend-item"><i class="swatch rank"></i>Overall rank</span>' : '');
+    + (ranks.length > 1 ? '<span class="legend-item"><i class="swatch rank"></i>${esc(rankLabel)}</span>' : '');
 
   el.innerHTML = `<div class="chart-wrap">${svg}<div class="tooltip" hidden></div></div><div class="legend">${legend}</div>`;
 

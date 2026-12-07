@@ -1,7 +1,7 @@
 import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
-import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
+import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
 import { fmt, short, signed, trendClass, rankChange, displayName, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
@@ -23,14 +23,15 @@ async function getAccount(name) {
   const tracked = await loadPlayer(name);
   let acc;
   if (tracked && tracked.snapshots.length) {
+    const view = rankView(tracked.type, tracked.snapshots);
     acc = {
-      name: tracked.name, type: tracked.type, snapshots: tracked.snapshots,
-      latest: tracked.snapshots[tracked.snapshots.length - 1], names: tracked.names || {},
+      ...view, name: tracked.name, type: tracked.type,
+      latest: view.snapshots[view.snapshots.length - 1], names: tracked.names || {},
       tracked: true, lastChecked: tracked.lastChecked,
     };
   } else {
     const live = await lookupLive(name);
-    acc = { name: live.name, type: live.type, snapshots: [live.snapshot], latest: live.snapshot, names: {}, tracked: false, lastChecked: live.snapshot.t };
+    acc = { ...rankView('regular', []), name: live.name, type: live.type, snapshots: [live.snapshot], latest: live.snapshot, names: {}, tracked: false, lastChecked: live.snapshot.t };
   }
   state.current = acc;
   return acc;
@@ -147,8 +148,8 @@ function header(acc) {
     <div class="hero-stats">
       <div><span class="label">Total level</span><b>${fmt(o[1])}</b></div>
       <div><span class="label">Total XP</span><b title="${fmt(o[2])}">${short(o[2])}</b></div>
-      <div><span class="label">Overall rank</span><b>${o[0] ? '#' + fmt(o[0]) : 'Unranked'}</b></div>
-      ${modeRank ? `<div><span class="label">${acc.type.startsWith('ironman') ? 'Ironman' : acc.type === 'hardcore' ? 'Hardcore' : 'Ultimate'} rank</span><b>#${fmt(modeRank)}</b></div>` : ''}
+      <div><span class="label">${acc.rankLabel === 'Rank' ? 'Overall rank' : acc.rankLabel}</span><b>${o[0] ? '#' + fmt(o[0]) : 'Unranked'}</b></div>
+      ${acc.secondaryLabel && modeRank ? `<div class="secondary"><span class="label">${acc.secondaryLabel}</span><b>#${fmt(modeRank)}</b></div>` : ''}
     </div>
   </section>`;
 }
@@ -176,7 +177,7 @@ async function renderDashboard(el, acc) {
   const since = (g) => (g?.gap ? `<span class="muted small">since tracking began ${new Date(g.from).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : '');
   const tiles = acc.tracked ? `<section class="tiles">
     <div class="tile card"><span class="label">XP today</span><b class="${trendClass(o?.xp)}">${signed(o?.xp, { compact: true })}</b>${since(day)}</div>
-    <div class="tile card"><span class="label">Rank today</span><b>${rankChange(o?.rank)}</b></div>
+    <div class="tile card"><span class="label">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankLabel} today</span><b>${rankChange(o?.rank)}</b></div>
     <div class="tile card"><span class="label">Levels today</span><b class="${trendClass(o?.levels)}">${signed(o?.levels)}</b></div>
     <div class="tile card"><span class="label">XP this week</span><b class="${trendClass(week?.skills.overall?.xp)}">${signed(week?.skills.overall?.xp, { compact: true })}</b>${since(week)}</div>
   </section>` : '';
@@ -194,7 +195,7 @@ async function renderDashboard(el, acc) {
     </div>`;
 
   if (acc.tracked) {
-    const draw = () => dailyGainsChart(el.querySelector('#daily'), dailySeries(acc.snapshots, +prefs.chartDays), { names: acc.names });
+    const draw = () => dailyGainsChart(el.querySelector('#daily'), dailySeries(acc.snapshots, +prefs.chartDays), { names: acc.names, rankLabel: acc.rankShort === 'Rank' ? 'Overall rank' : 'Overall ' + acc.rankLabel.toLowerCase() });
     draw();
     onSeg(el, 'days', (v) => { prefs.chartDays = +v; savePrefs(); el.querySelectorAll('[data-seg="days"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
     el.querySelector('#daily').addEventListener('daypick', (e) => { location.hash = link('gains', acc.name) + '?day=' + e.detail; });
@@ -236,7 +237,7 @@ function topNSelect() {
 
 function drawTopRanks(target, acc) {
   const list = topRankedSkills(acc.latest, prefs.topN);
-  target.innerHTML = list.length ? `<table class="tbl"><thead><tr><th>#</th><th>Skill</th><th class="num">Rank</th><th class="num">Level</th></tr></thead><tbody>${list.map((s, i) =>
+  target.innerHTML = list.length ? `<table class="tbl"><thead><tr><th>#</th><th>Skill</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankLabel}</th><th class="num">Level</th></tr></thead><tbody>${list.map((s, i) =>
     `<tr><td class="muted">${i + 1}</td><td>${icon(s.key)} ${esc(displayName(s.key, acc.names))}</td><td class="num">#${fmt(s.rank)}</td><td class="num">${levelOf(s.xp, s.level)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No ranked skills.</p>';
 }
 
@@ -272,7 +273,7 @@ async function renderGains(el, acc) {
       const rows = Object.entries(g.activities).filter(([k]) => categoryOf(k) === cat).sort((a, b) => (b[1].score ?? 0) - (a[1].score ?? 0) || (b[1].now.score ?? 0) - (a[1].now.score ?? 0));
       const changed = rows.filter(([, v]) => v.score || v.rank);
       return `<section class="card"><div class="card-head"><h2>${title}</h2><span class="muted small">${changed.length} changed</span></div>
-        <table class="tbl"><thead><tr><th>Name</th><th class="num">Gained</th><th class="num">Total</th><th class="num">Rank change</th></tr></thead><tbody>
+        <table class="tbl"><thead><tr><th>Name</th><th class="num">Gained</th><th class="num">Total</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} change</th></tr></thead><tbody>
         ${rows.filter(([, v]) => v.now.score).map(([k, v]) => `<tr class="${v.score ? '' : 'dim'}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.score)}">${signed(v.score)}</td><td class="num">${fmt(v.now.score)}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'}
         </tbody></table></section>`;
     };
@@ -281,7 +282,7 @@ async function renderGains(el, acc) {
       <p class="muted small">From ${new Date(g.from).toLocaleString()} to ${new Date(g.to).toLocaleString()}${g.gap ? '. Tracking began during this period, so gains start from the first check.' : ''}</p>
       <section class="card"><div class="card-head"><h2>Overall XP</h2></div><div id="xpline"></div></section>
       <section class="card"><div class="card-head"><h2>Skills</h2></div>
-      <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">Rank change</th>${showMode ? '<th class="num">Mode rank change</th>' : ''}<th class="num">Rank now</th></tr></thead><tbody>
+      <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} change</th>${showMode ? `<th class="num">${acc.secondaryLabel || 'Regular rank'} change</th>` : ''}<th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} now</th></tr></thead><tbody>
       ${skills.map(([k, v]) => `<tr class="${v.xp ? '' : 'dim'} ${k === 'overall' ? 'total' : ''}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.xp)}">${signed(v.xp)}</td><td class="num ${trendClass(v.levels)}">${v.levels ? signed(v.levels) : ''}</td><td class="num">${rankChange(v.rank)}</td>${showMode ? `<td class="num">${rankChange(v.modeRank)}</td>` : ''}<td class="num muted">${v.now.rank ? '#' + fmt(v.now.rank) : '–'}</td></tr>`).join('')}
       </tbody></table></section>
       <div class="grid-2">${actTable('boss', 'Bosses')}${actTable('clue', 'Clues')}${actTable('collection', 'Collection log')}${actTable('activity', 'Minigames & other')}</div>`;
@@ -307,7 +308,7 @@ async function renderGains(el, acc) {
 async function renderStats(el, acc) {
   const skills = Object.entries(acc.latest.s).filter(([k]) => k !== 'overall');
   const today = acc.tracked ? gainsForPeriod(acc.snapshots, 'day') : null;
-  const modeLabel = { ironman: 'Iron', ironman_ex_hardcore: 'Iron', hardcore: 'HCIM', ultimate: 'UIM' }[acc.type];
+  const modeLabel = acc.secondaryShort;
   const draw = () => {
     const v = prefs.virtual;
     const total = v ? virtualTotal(acc.latest.s) : acc.latest.s.overall?.[1];
@@ -320,7 +321,7 @@ async function renderStats(el, acc) {
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="skill-meta"><span title="${fmt(xp)} XP">${short(xp)} xp</span><span>${next == null ? 'Max' : short(next) + ' to go'}</span></div>
         <div class="skill-ranks">
-          <div><span class="muted">Rank</span> <b title="${rank ? '#' + fmt(rank) : ''}">${rank ? '#' + short(rank) : 'Unranked'}</b> ${today ? `<span class="small">${rankChange(today.skills[k]?.rank)}</span>` : ''}</div>
+          <div><span class="muted">${acc.rankShort}</span> <b title="${rank ? '#' + fmt(rank) : ''}">${rank ? '#' + short(rank) : 'Unranked'}</b> ${today ? `<span class="small">${rankChange(today.skills[k]?.rank)}</span>` : ''}</div>
           ${modeLabel ? `<div><span class="muted">${modeLabel}</span> <b title="${acc.latest.m?.[k] ? '#' + fmt(acc.latest.m[k]) : ''}">${acc.latest.m?.[k] ? '#' + short(acc.latest.m[k]) : 'Unranked'}</b> ${today ? `<span class="small">${rankChange(today.skills[k]?.modeRank)}</span>` : ''}</div>` : ''}
         </div>
       </div>`;
@@ -336,7 +337,7 @@ async function renderStats(el, acc) {
 async function renderRanks(el, acc) {
   el.innerHTML = header(acc) + `
     <section class="card"><div class="card-head"><h2>Top ranked skills</h2>${topNSelect()}</div><div id="topranks"></div></section>
-    <section class="card"><div class="card-head"><h2>Overall rank over time</h2></div><div id="rankline"></div><p class="muted small">Lower is better. The line is drawn so that climbing the Hiscores goes up.</p></section>
+    <section class="card"><div class="card-head"><h2>${acc.rankShort === 'Rank' ? 'Overall rank' : 'Overall ' + acc.rankLabel.toLowerCase()} over time</h2></div><div id="rankline"></div><p class="muted small">Lower is better. The line is drawn so that climbing the Hiscores goes up.</p></section>
     <section class="card"><div class="card-head"><h2>Overall rank changes</h2></div><div id="rankchanges"></div></section>`;
   drawTopRanks(el.querySelector('#topranks'), acc);
   el.querySelector('.topn').addEventListener('change', (e) => { prefs.topN = e.target.value === 'all' ? 'all' : +e.target.value; savePrefs(); drawTopRanks(el.querySelector('#topranks'), acc); });
@@ -348,7 +349,7 @@ async function renderRanks(el, acc) {
   if (!acc.tracked) { el.querySelector('#rankchanges').innerHTML = needsHistory(acc); return; }
   const rows = ['day', 'week', 'month', 'year'].map((p) => [p, gainsForPeriod(acc.snapshots, p).skills.overall]);
   const labels = { day: 'Today', week: '7 days', month: '30 days', year: '365 days' };
-  el.querySelector('#rankchanges').innerHTML = `<table class="tbl"><thead><tr><th>Period</th><th class="num">Overall rank</th>${acc.latest.m ? '<th class="num">Mode rank</th>' : ''}</tr></thead><tbody>${rows.map(([p, v]) => `<tr><td>${labels[p]}</td><td class="num">${rankChange(v?.rank)}</td>${acc.latest.m ? `<td class="num">${rankChange(v?.modeRank)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+  el.querySelector('#rankchanges').innerHTML = `<table class="tbl"><thead><tr><th>Period</th><th class="num">${acc.rankShort === 'Rank' ? 'Overall rank' : acc.rankLabel}</th>${acc.latest.m ? `<th class="num">${acc.secondaryLabel || 'Regular rank'}</th>` : ''}</tr></thead><tbody>${rows.map(([p, v]) => `<tr><td>${labels[p]}</td><td class="num">${rankChange(v?.rank)}</td>${acc.latest.m ? `<td class="num">${rankChange(v?.modeRank)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
 }
 
 // ---- Bosses -------------------------------------------------------------
@@ -359,7 +360,7 @@ async function renderBosses(el, acc) {
     if (prefs.bossSort === 'kc') rows.sort((a, b) => b[1][1] - a[1][1]);
     else if (prefs.bossSort === 'week') rows.sort((a, b) => (week?.activities[b[0]]?.score ?? 0) - (week?.activities[a[0]]?.score ?? 0) || b[1][1] - a[1][1]);
     else rows.sort((a, b) => (a[1][0] ?? Infinity) - (b[1][0] ?? Infinity));
-    el.querySelector('#boss-table').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th>Boss</th><th class="num">Kills</th><th class="num">This week</th><th class="num">Rank</th><th class="num">Rank change (7d)</th></tr></thead><tbody>${rows.map(([k, [rank, kc]]) => {
+    el.querySelector('#boss-table').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th>Boss</th><th class="num">Kills</th><th class="num">This week</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'}</th><th class="num">Change (7d)</th></tr></thead><tbody>${rows.map(([k, [rank, kc]]) => {
       const w = week?.activities[k];
       return `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num"><b>${fmt(kc)}</b></td><td class="num ${trendClass(w?.score)}">${w ? signed(w.score) : '–'}</td><td class="num muted">${rank ? '#' + fmt(rank) : 'Unranked'}</td><td class="num">${rankChange(w?.rank)}</td></tr>`;
     }).join('')}</tbody></table>` : '<p class="muted">No boss kills on the Hiscores yet. Bosses show once an account has 5 kills.</p>';
@@ -376,7 +377,7 @@ async function renderClues(el, acc) {
   el.innerHTML = header(acc) + `<section class="clue-grid">${tiers.map(([t, v]) => {
     const k = `clue_scrolls_${t}`;
     return `<div class="card clue clue-${t}"><span class="clue-icon">${icon(k)}</span><span class="label">${t === 'all' ? 'All clues' : t[0].toUpperCase() + t.slice(1)}</span><b>${fmt(v?.[1] ?? 0)}</b>
-      <span class="muted small">${v?.[0] ? 'Rank #' + fmt(v[0]) : 'Unranked'}</span>
+      <span class="muted small">${v?.[0] ? `${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} #` + fmt(v[0]) : 'Unranked'}</span>
       ${periods ? `<div class="clue-gains"><span class="${trendClass(periods.day.activities[k]?.score)}">${signed(periods.day.activities[k]?.score ?? 0)} today</span><span class="${trendClass(periods.week.activities[k]?.score)}">${signed(periods.week.activities[k]?.score ?? 0)} week</span><span class="${trendClass(periods.month.activities[k]?.score)}">${signed(periods.month.activities[k]?.score ?? 0)} month</span></div>` : ''}
     </div>`;
   }).join('')}</section>
@@ -392,7 +393,7 @@ async function renderCollection(el, acc) {
   el.innerHTML = header(acc) + `
     <section class="tiles">
       <div class="tile card"><span class="label">Collections logged</span><b>${fmt(cl?.[1])}</b></div>
-      <div class="tile card"><span class="label">Rank</span><b>${cl?.[0] ? '#' + fmt(cl[0]) : 'Unranked'}</b></div>
+      <div class="tile card"><span class="label">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankLabel}</span><b>${cl?.[0] ? '#' + fmt(cl[0]) : 'Unranked'}</b></div>
       ${periods.map(([p, v]) => `<div class="tile card"><span class="label">${labels[p]}</span><b class="${trendClass(v?.score)}">${signed(v?.score ?? 0)}</b></div>`).join('')}
     </section>
     <section class="card"><div class="card-head"><h2>Collection log over time</h2></div><div id="clline"></div></section>
@@ -469,9 +470,10 @@ async function renderWatchlist(el) {
     const data = await loadPlayer(p.name);
     const card = wl.querySelector(`[data-name="${CSS.escape(p.name)}"] .watch-stats`);
     if (!data?.snapshots.length) { card.textContent = 'No data yet'; continue; }
-    const latest = data.snapshots[data.snapshots.length - 1];
-    const d = gainsForPeriod(data.snapshots, 'day').skills.overall;
-    card.innerHTML = `Total ${fmt(latest.s.overall?.[1])} · ${short(latest.s.overall?.[2])} xp · <span class="${trendClass(d?.xp)}">${signed(d?.xp, { compact: true })} today</span> · ${rankChange(d?.rank)}`;
+    const view = rankView(data.type, data.snapshots);
+    const latest = view.snapshots[view.snapshots.length - 1];
+    const d = gainsForPeriod(view.snapshots, 'day').skills.overall;
+    card.innerHTML = `Total ${fmt(latest.s.overall?.[1])} · ${short(latest.s.overall?.[2])} xp · <span class="${trendClass(d?.xp)}">${signed(d?.xp, { compact: true })} today</span> · ${latest.s.overall?.[0] ? `${view.rankShort === 'Rank' ? '' : view.rankShort + ' '}#${short(latest.s.overall[0])}` : ''} ${rankChange(d?.rank)}`;
   }
 }
 
