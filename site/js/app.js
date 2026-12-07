@@ -137,11 +137,12 @@ async function renderDashboard(el, acc) {
   const week = acc.tracked ? gainsForPeriod(acc.snapshots, 'week') : null;
   const o = day?.skills.overall;
 
+  const since = (g) => (g?.stale ? `<span class="muted small">since ${new Date(g.from).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} (gap in history)</span>` : '');
   const tiles = acc.tracked ? `<section class="tiles">
-    <div class="tile card"><span class="label">XP today</span><b class="${trendClass(o?.xp)}">${signed(o?.xp, { compact: true })}</b></div>
+    <div class="tile card"><span class="label">XP today</span><b class="${trendClass(o?.xp)}">${signed(o?.xp, { compact: true })}</b>${since(day)}</div>
     <div class="tile card"><span class="label">Rank today</span><b>${rankChange(o?.rank)}</b></div>
     <div class="tile card"><span class="label">Levels today</span><b class="${trendClass(o?.levels)}">${signed(o?.levels)}</b></div>
-    <div class="tile card"><span class="label">XP this week</span><b class="${trendClass(week?.skills.overall?.xp)}">${signed(week?.skills.overall?.xp, { compact: true })}</b></div>
+    <div class="tile card"><span class="label">XP this week</span><b class="${trendClass(week?.skills.overall?.xp)}">${signed(week?.skills.overall?.xp, { compact: true })}</b>${since(week)}</div>
   </section>` : '';
 
   el.innerHTML = header(acc) + tiles + `
@@ -241,7 +242,7 @@ async function renderGains(el, acc) {
     };
 
     el.querySelector('#gains-body').innerHTML = `
-      <p class="muted small">From ${new Date(g.from).toLocaleString()} to ${new Date(g.to).toLocaleString()}</p>
+      <p class="muted small">From ${new Date(g.from).toLocaleString()} to ${new Date(g.to).toLocaleString()}${g.stale ? '. History before this is sparse, so these gains cover more than the chosen period.' : ''}</p>
       <section class="card"><div class="card-head"><h2>Overall XP</h2></div><div id="xpline"></div></section>
       <section class="card"><div class="card-head"><h2>Skills</h2></div>
       <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">Rank change</th>${showMode ? '<th class="num">Mode rank change</th>' : ''}<th class="num">Rank now</th></tr></thead><tbody>

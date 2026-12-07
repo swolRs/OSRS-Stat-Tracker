@@ -82,3 +82,14 @@ test('topRankedSkills sorts by best rank and respects the limit', () => {
   assert.deepEqual(topRankedSkills(s, 1).map((x) => x.key), ['attack']);
   assert.equal(topRankedSkills(s, 'all').length, 2);
 });
+
+test('gaps in history are flagged', () => {
+  const snaps = [snap('2026-11-14T12:00:00Z', 1000, 600), snap('2026-12-07T15:00:00Z', 1300, 500)];
+  const now = Date.parse('2026-12-07T21:00:00Z');
+  assert.equal(gainsForPeriod(snaps, 'day', now).stale, true);
+  const s = dailySeries(snaps, 2, now);
+  assert.equal(s[1].since, '2026-11-14T12:00:00Z');
+  const fresh = [snap('2026-12-06T12:00:00Z', 1000, 600), snap('2026-12-07T15:00:00Z', 1300, 500)];
+  assert.equal(gainsForPeriod(fresh, 'day', now).stale, false);
+  assert.equal(dailySeries(fresh, 2, now)[1].since, null);
+});
