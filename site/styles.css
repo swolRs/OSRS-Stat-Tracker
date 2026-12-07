@@ -111,7 +111,6 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
 .chart .axis { fill: var(--muted); font-size: 11px; font-family: var(--font); }
 .chart .stack.s0 { fill: var(--c1); } .chart .stack.s1 { fill: var(--c2); } .chart .stack.s2 { fill: var(--c3); }
 .chart .stack.s3 { fill: var(--c4); } .chart .stack.s4 { fill: var(--c5); } .chart .stack.s5 { fill: var(--c6); }
-.chart .stack.gap { opacity: .35; }
 .tooltip p { margin: .2rem 0; max-width: 200px; }
 .chart .hit { fill: transparent; cursor: pointer; }
 .chart .hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -184,3 +183,4 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
   .grid-2 { grid-template-columns: 1fr; }
   .tbl { font-size: .82rem; }
 }
+.hero .toolbar { margin-top: .5rem; }

@@ -1,7 +1,7 @@
 import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
-import { loadIndex, loadAccounts, loadPlayer, lookupLive, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
+import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
 import { fmt, short, signed, trendClass, rankChange, displayName, SKILL_ICONS, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
@@ -91,22 +91,58 @@ async function route() {
     const acc = await getAccount(name);
     app.innerHTML = '';
     await PAGES[page].render(app, acc);
+    wireCheckNow(acc);
   } catch (err) {
     app.innerHTML = `<div class="card empty"><h2>Couldn't load ${esc(name)}</h2><p class="muted">${esc(err.message)}</p></div>`;
   }
+}
+
+// "Check now": pull fresh numbers through Wise Old Man and show them on top
+// of the stored history (in this browser only; the scheduled job saves them).
+function wireCheckNow(acc) {
+  const btn = app.querySelector('#check-now');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    try {
+      const fresh = await checkNow(acc.name);
+      const last = acc.latest;
+      // WOM ranks can come from a different Hiscores table, so keep our own.
+      for (const [k, v] of Object.entries(fresh.s)) v[0] = last.s[k]?.[0] ?? null;
+      for (const [k, v] of Object.entries(fresh.a)) v[0] = last.a[k]?.[0] ?? null;
+      if (last.m) fresh.m = last.m;
+      fresh.t = new Date().toISOString();
+      fresh.src = 'live';
+      const gained = (fresh.s.overall?.[2] ?? 0) - (last.s.overall?.[2] ?? 0);
+      if (acc.snapshots[acc.snapshots.length - 1].src === 'live') acc.snapshots.pop();
+      acc.snapshots.push(fresh);
+      acc.latest = fresh;
+      acc.liveChecked = fresh.t;
+      toast(gained > 0 ? `Up to date: +${fmt(gained)} XP since the last saved update.` : 'Up to date. No new XP since the last saved update.');
+      route();
+    } catch (err) {
+      toast(err.message);
+      btn.disabled = false;
+      btn.textContent = 'Check now';
+    }
+  });
 }
 
 // ---- Shared bits --------------------------------------------------------
 function header(acc) {
   const o = acc.latest.s.overall || [];
   const modeRank = acc.latest.m?.overall;
-  const note = acc.tracked
+  const note = acc.liveChecked
+    ? `Checked live ${timeAgo(acc.liveChecked)}. Ranks refresh on the next saved update.`
+    : acc.tracked
     ? `Updated ${timeAgo(acc.lastChecked)}`
     : `Live lookup, not tracked yet. <a href="${link('saved')}">Track this account</a> to record gains.`;
   return `<section class="hero card">
     <div>
       <h1>${esc(acc.name)} ${typeBadge(acc.type)}</h1>
       <p class="muted small">${note}</p>
+      <div class="toolbar"><button class="btn small" id="check-now">Check now</button>${acc.tracked ? `<a class="small" href="https://github.com/${REPO}/actions/workflows/update.yml" target="_blank" rel="noopener" title="Owner only: run the update so this check is saved to history">Save to history</a>` : ''}</div>
     </div>
     <div class="hero-stats">
       <div><span class="label">Total level</span><b>${fmt(o[1])}</b></div>
@@ -137,7 +173,7 @@ async function renderDashboard(el, acc) {
   const week = acc.tracked ? gainsForPeriod(acc.snapshots, 'week') : null;
   const o = day?.skills.overall;
 
-  const since = (g) => (g?.stale ? `<span class="muted small">since ${new Date(g.from).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} (gap in history)</span>` : '');
+  const since = (g) => (g?.gap ? `<span class="muted small">since tracking began ${new Date(g.from).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>` : '');
   const tiles = acc.tracked ? `<section class="tiles">
     <div class="tile card"><span class="label">XP today</span><b class="${trendClass(o?.xp)}">${signed(o?.xp, { compact: true })}</b>${since(day)}</div>
     <div class="tile card"><span class="label">Rank today</span><b>${rankChange(o?.rank)}</b></div>
@@ -242,7 +278,7 @@ async function renderGains(el, acc) {
     };
 
     el.querySelector('#gains-body').innerHTML = `
-      <p class="muted small">From ${new Date(g.from).toLocaleString()} to ${new Date(g.to).toLocaleString()}${g.stale ? '. History before this is sparse, so these gains cover more than the chosen period.' : ''}</p>
+      <p class="muted small">From ${new Date(g.from).toLocaleString()} to ${new Date(g.to).toLocaleString()}${g.gap ? '. Tracking began during this period, so gains start from the first check.' : ''}</p>
       <section class="card"><div class="card-head"><h2>Overall XP</h2></div><div id="xpline"></div></section>
       <section class="card"><div class="card-head"><h2>Skills</h2></div>
       <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">Rank change</th>${showMode ? '<th class="num">Mode rank change</th>' : ''}<th class="num">Rank now</th></tr></thead><tbody>

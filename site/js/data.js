@@ -71,6 +71,19 @@ export async function lookupLive(name) {
   };
 }
 
+// Ask Wise Old Man to re-read the Hiscores right now and return the fresh
+// snapshot. WOM refuses updates more often than once a minute; then we just
+// read what it has.
+export async function checkNow(name) {
+  let res = await fetch(`${WOM}/players/${encodeURIComponent(name)}`, { method: 'POST' });
+  if (res.status === 429) throw new Error('Too many checks right now. Try again in a minute.');
+  if (!res.ok) res = await fetch(`${WOM}/players/${encodeURIComponent(name)}`);
+  if (!res.ok) throw new Error(`Check failed (${res.status}).`);
+  const p = await res.json();
+  if (!p.latestSnapshot) throw new Error('No stats came back.');
+  return womToSnapshot(p.latestSnapshot);
+}
+
 // ---- Saved accounts (kept in this browser) -----------------------------
 
 const SAVED_KEY = 'ost.saved';

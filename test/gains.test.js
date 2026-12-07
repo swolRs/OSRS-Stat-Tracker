@@ -63,9 +63,9 @@ test('dailySeries gives one entry per day with per-skill gains', () => {
 });
 
 test('dailySeries shows zero on days with no snapshot', () => {
-  const snaps = [snap('2026-12-04T12:00:00Z', 1000, 600), snap('2026-12-07T12:00:00Z', 1300, 600)];
+  const snaps = [snap('2026-12-05T12:00:00Z', 1000, 600), snap('2026-12-06T12:00:00Z', 1300, 600)];
   const s = dailySeries(snaps, 3, Date.parse('2026-12-07T21:00:00Z'));
-  assert.deepEqual(s.map((d) => d.xp), [0, 0, 300]);
+  assert.deepEqual(s.map((d) => d.xp), [0, 300, 0]);
 });
 
 test('shouldStore: changes and new days only', () => {
@@ -86,10 +86,16 @@ test('topRankedSkills sorts by best rank and respects the limit', () => {
 test('gaps in history are flagged', () => {
   const snaps = [snap('2026-11-14T12:00:00Z', 1000, 600), snap('2026-12-07T15:00:00Z', 1300, 500)];
   const now = Date.parse('2026-12-07T21:00:00Z');
-  assert.equal(gainsForPeriod(snaps, 'day', now).stale, true);
+  const g = gainsForPeriod(snaps, 'day', now);
+  assert.equal(g.gap, true);
+  assert.equal(g.skills.overall.xp, 0); // gap XP is not credited to today
   const s = dailySeries(snaps, 2, now);
   assert.equal(s[1].since, '2026-11-14T12:00:00Z');
+  assert.equal(s[1].xp, 0);
+  const three = [...snaps, snap('2026-12-07T19:00:00Z', 1350, 490)];
+  assert.equal(gainsForPeriod(three, 'day', now).skills.overall.xp, 50);
+  assert.equal(dailySeries(three, 2, now)[1].xp, 50);
   const fresh = [snap('2026-12-06T12:00:00Z', 1000, 600), snap('2026-12-07T15:00:00Z', 1300, 500)];
-  assert.equal(gainsForPeriod(fresh, 'day', now).stale, false);
+  assert.equal(gainsForPeriod(fresh, 'day', now).gap, false);
   assert.equal(dailySeries(fresh, 2, now)[1].since, null);
 });

@@ -59,7 +59,7 @@ export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkill
       const y0 = y(acc);
       const y1 = y(acc + v);
       acc += v;
- svg += `<rect class="stack s${si}${d.since ? ' gap' : ''}" x="${x(i) + bw * 0.15}" y="${y1}" width="${bw * 0.7}" height="${Math.max(y0 - y1, 0.5)}" rx="2"/>`;
+ svg += `<rect class="stack s${si}" x="${x(i) + bw * 0.15}" y="${y1}" width="${bw * 0.7}" height="${Math.max(y0 - y1, 0.5)}" rx="2"/>`;
     });
     svg += `<rect class="hit" data-i="${i}" x="${x(i)}" y="${PAD.top}" width="${bw}" height="${ih}"/>`;
     const every = Math.ceil(series.length / 10);
@@ -73,6 +73,9 @@ export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkill
     svg += `<polyline class="rank-line" points="${pts.join(' ')}"/>`;
     svg += `<text class="axis rank-axis" x="${W - PAD.right + 8}" y="${yr(rMin) + 4}">#${short(rMin)}</text>`;
     svg += `<text class="axis rank-axis" x="${W - PAD.right + 8}" y="${yr(rMax) + 4}">#${short(rMax)}</text>`;
+  }
+  if (!series.some((d) => d.xp)) {
+    svg += `<text class="axis" x="${PAD.left + iw / 2}" y="${PAD.top + ih / 2}" text-anchor="middle" style="font-size:14px">No XP gained in this window yet. Bars fill in as the tracker checks every 2 hours.</text>`;
   }
   svg += '</svg>';
 
@@ -88,7 +91,7 @@ export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkill
       const parts = Object.entries(d.skills).sort((a, b) => b[1] - a[1]).slice(0, 5)
         .map(([k, v]) => `<div><span>${esc(displayName(k, names))}</span><b>+${fmt(v)}</b></div>`).join('');
       const rc = d.rankChange == null ? '' : `<div><span>Rank</span><b class="${d.rankChange > 0 ? 'up' : d.rankChange < 0 ? 'down' : ''}">${d.rankChange > 0 ? '▲' : d.rankChange < 0 ? '▼' : ''} ${fmt(Math.abs(d.rankChange))}</b></div>`;
-      const gap = d.since ? `<p class="muted">Gained since ${new Date(d.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}. No data in between.</p>` : '';
+      const gap = d.since ? `<p class="muted">No history between ${new Date(d.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} and this day, so only this day's own gains are shown.</p>` : '';
       tip.innerHTML = `<strong>${d.day}</strong>${gap}<div><span>Total XP</span><b>+${fmt(d.xp)}</b></div>${parts}${rc}`;
       tip.hidden = false;
       const box = el.querySelector('svg').getBoundingClientRect();
