@@ -1,0 +1,13 @@
+{
+  "name": "osrs-stat-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tracks Old School RuneScape Hiscores for a main account and a watchlist.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "snapshot": "node scripts/snapshot.mjs",
+    "backfill": "node scripts/backfill-wom.mjs",
+    "test": "node --test test/*.test.js"
+  }
+}
