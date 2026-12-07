@@ -2,7 +2,7 @@ import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
 import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
-import { fmt, short, signed, trendClass, rankChange, displayName, SKILL_ICONS, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
+import { fmt, short, signed, trendClass, rankChange, displayName, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
 import { PETS, petKc, chanceByNow } from './pets.js';
@@ -217,7 +217,7 @@ async function renderDashboard(el, acc) {
   if (!acc.tracked) bw.innerHTML = needsHistory(acc);
   else {
     const rows = Object.entries(week.activities).filter(([k, v]) => categoryOf(k) === 'boss' && v.score > 0).sort((a, b) => b[1].score - a[1].score).slice(0, 8);
-    bw.innerHTML = rows.length ? `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.score)}</td><td class="num muted">${fmt(v.now.score)} kc</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No boss kills this week.</p>';
+    bw.innerHTML = rows.length ? `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.score)}</td><td class="num muted">${fmt(v.now.score)} kc</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No boss kills this week.</p>';
   }
 
   const cc = el.querySelector('#cluecl');
@@ -237,7 +237,7 @@ function topNSelect() {
 function drawTopRanks(target, acc) {
   const list = topRankedSkills(acc.latest, prefs.topN);
   target.innerHTML = list.length ? `<table class="tbl"><thead><tr><th>#</th><th>Skill</th><th class="num">Rank</th><th class="num">Level</th></tr></thead><tbody>${list.map((s, i) =>
-    `<tr><td class="muted">${i + 1}</td><td>${SKILL_ICONS[s.key] || ''} ${esc(displayName(s.key, acc.names))}</td><td class="num">#${fmt(s.rank)}</td><td class="num">${levelOf(s.xp, s.level)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No ranked skills.</p>';
+    `<tr><td class="muted">${i + 1}</td><td>${icon(s.key)} ${esc(displayName(s.key, acc.names))}</td><td class="num">#${fmt(s.rank)}</td><td class="num">${levelOf(s.xp, s.level)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No ranked skills.</p>';
 }
 
 function levelOf(xp, level) {
@@ -245,7 +245,7 @@ function levelOf(xp, level) {
 }
 
 function skillRows(rows, acc) {
-  return `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${SKILL_ICONS[k] || ''} ${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.xp)}</td><td class="num">${v.levels ? `<span class="up">+${v.levels} lvl</span>` : ''}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.xp)}</td><td class="num">${v.levels ? `<span class="up">+${v.levels} lvl</span>` : ''}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 // ---- Gains --------------------------------------------------------------
@@ -273,7 +273,7 @@ async function renderGains(el, acc) {
       const changed = rows.filter(([, v]) => v.score || v.rank);
       return `<section class="card"><div class="card-head"><h2>${title}</h2><span class="muted small">${changed.length} changed</span></div>
         <table class="tbl"><thead><tr><th>Name</th><th class="num">Gained</th><th class="num">Total</th><th class="num">Rank change</th></tr></thead><tbody>
-        ${rows.filter(([, v]) => v.now.score).map(([k, v]) => `<tr class="${v.score ? '' : 'dim'}"><td>${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.score)}">${signed(v.score)}</td><td class="num">${fmt(v.now.score)}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'}
+        ${rows.filter(([, v]) => v.now.score).map(([k, v]) => `<tr class="${v.score ? '' : 'dim'}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.score)}">${signed(v.score)}</td><td class="num">${fmt(v.now.score)}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'}
         </tbody></table></section>`;
     };
 
@@ -282,7 +282,7 @@ async function renderGains(el, acc) {
       <section class="card"><div class="card-head"><h2>Overall XP</h2></div><div id="xpline"></div></section>
       <section class="card"><div class="card-head"><h2>Skills</h2></div>
       <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">Rank change</th>${showMode ? '<th class="num">Mode rank change</th>' : ''}<th class="num">Rank now</th></tr></thead><tbody>
-      ${skills.map(([k, v]) => `<tr class="${v.xp ? '' : 'dim'} ${k === 'overall' ? 'total' : ''}"><td>${SKILL_ICONS[k] || ''} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.xp)}">${signed(v.xp)}</td><td class="num ${trendClass(v.levels)}">${v.levels ? signed(v.levels) : ''}</td><td class="num">${rankChange(v.rank)}</td>${showMode ? `<td class="num">${rankChange(v.modeRank)}</td>` : ''}<td class="num muted">${v.now.rank ? '#' + fmt(v.now.rank) : '–'}</td></tr>`).join('')}
+      ${skills.map(([k, v]) => `<tr class="${v.xp ? '' : 'dim'} ${k === 'overall' ? 'total' : ''}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.xp)}">${signed(v.xp)}</td><td class="num ${trendClass(v.levels)}">${v.levels ? signed(v.levels) : ''}</td><td class="num">${rankChange(v.rank)}</td>${showMode ? `<td class="num">${rankChange(v.modeRank)}</td>` : ''}<td class="num muted">${v.now.rank ? '#' + fmt(v.now.rank) : '–'}</td></tr>`).join('')}
       </tbody></table></section>
       <div class="grid-2">${actTable('boss', 'Bosses')}${actTable('clue', 'Clues')}${actTable('collection', 'Collection log')}${actTable('activity', 'Minigames & other')}</div>`;
 
@@ -316,7 +316,7 @@ async function renderStats(el, acc) {
       const next = xpToNext(xp ?? 0, { virtual: v });
       const pct = Math.round(levelProgress(xp ?? 0, { virtual: v }) * 100);
       return `<div class="skill card ${lvl >= 99 ? 'maxed' : ''}">
-        <div class="skill-top"><span class="icon">${SKILL_ICONS[k] || '•'}</span><span class="name">${esc(displayName(k, acc.names))}</span><span class="lvl">${lvl ?? '–'}</span></div>
+        <div class="skill-top"><span class="icon">${icon(k)}</span><span class="name">${esc(displayName(k, acc.names))}</span><span class="lvl">${lvl ?? '–'}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="skill-meta"><span title="${fmt(xp)} XP">${short(xp)} xp</span><span>${next == null ? 'Max' : short(next) + ' to go'}</span></div>
         <div class="skill-ranks">
@@ -361,7 +361,7 @@ async function renderBosses(el, acc) {
     else rows.sort((a, b) => (a[1][0] ?? Infinity) - (b[1][0] ?? Infinity));
     el.querySelector('#boss-table').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th>Boss</th><th class="num">Kills</th><th class="num">This week</th><th class="num">Rank</th><th class="num">Rank change (7d)</th></tr></thead><tbody>${rows.map(([k, [rank, kc]]) => {
       const w = week?.activities[k];
-      return `<tr><td>${esc(displayName(k, acc.names))}</td><td class="num"><b>${fmt(kc)}</b></td><td class="num ${trendClass(w?.score)}">${w ? signed(w.score) : '–'}</td><td class="num muted">${rank ? '#' + fmt(rank) : 'Unranked'}</td><td class="num">${rankChange(w?.rank)}</td></tr>`;
+      return `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num"><b>${fmt(kc)}</b></td><td class="num ${trendClass(w?.score)}">${w ? signed(w.score) : '–'}</td><td class="num muted">${rank ? '#' + fmt(rank) : 'Unranked'}</td><td class="num">${rankChange(w?.rank)}</td></tr>`;
     }).join('')}</tbody></table>` : '<p class="muted">No boss kills on the Hiscores yet. Bosses show once an account has 5 kills.</p>';
   };
   el.innerHTML = header(acc) + `<section class="card"><div class="card-head"><h2>Boss kill counts</h2>${segmented('bsort', [['kc', 'Most kills'], ['week', 'This week'], ['rank', 'Best rank']], prefs.bossSort)}</div><div id="boss-table"></div></section>`;
@@ -375,7 +375,7 @@ async function renderClues(el, acc) {
   const tiers = CLUE_ORDER.map((t) => [t, acc.latest.a[`clue_scrolls_${t}`]]);
   el.innerHTML = header(acc) + `<section class="clue-grid">${tiers.map(([t, v]) => {
     const k = `clue_scrolls_${t}`;
-    return `<div class="card clue clue-${t}"><span class="label">${t === 'all' ? 'All clues' : t[0].toUpperCase() + t.slice(1)}</span><b>${fmt(v?.[1] ?? 0)}</b>
+    return `<div class="card clue clue-${t}"><span class="clue-icon">${icon(k)}</span><span class="label">${t === 'all' ? 'All clues' : t[0].toUpperCase() + t.slice(1)}</span><b>${fmt(v?.[1] ?? 0)}</b>
       <span class="muted small">${v?.[0] ? 'Rank #' + fmt(v[0]) : 'Unranked'}</span>
       ${periods ? `<div class="clue-gains"><span class="${trendClass(periods.day.activities[k]?.score)}">${signed(periods.day.activities[k]?.score ?? 0)} today</span><span class="${trendClass(periods.week.activities[k]?.score)}">${signed(periods.week.activities[k]?.score ?? 0)} week</span><span class="${trendClass(periods.month.activities[k]?.score)}">${signed(periods.month.activities[k]?.score ?? 0)} month</span></div>` : ''}
     </div>`;
@@ -426,6 +426,7 @@ async function renderPets(el, acc) {
       if (!has && chance != null && kc > 0) dry = `<span class="small ${chance > 0.5 ? 'down' : 'muted'}">${Math.round(chance * 100)}% would have it by now</span>`;
       return `<label class="pet card ${has ? 'owned' : ''}">
         <input type="checkbox" data-pet="${esc(p.name)}" ${has ? 'checked' : ''}>
+        <span class="pet-icon">${icon('pet_' + slug(p.name))}</span>
         <div class="pet-body"><b>${esc(p.name)}</b><span class="muted small">${esc(p.source)}${p.rate ? ` · 1/${fmt(p.rate)}` : ''}</span>
         ${kc != null ? `<span class="small">${fmt(kc)} kc</span>` : ''}${dry}</div>
       </label>`;
@@ -513,7 +514,12 @@ function toast(msg) {
 async function boot() {
   initTheme();
   document.getElementById('mode-toggle').addEventListener('click', () => { toggleMode(); if (parseRoute().page === 'theme') route(); });
-  [state.accounts, state.index] = await Promise.all([loadAccounts(), loadIndex()]);
+  let manifest;
+  [state.accounts, state.index, manifest] = await Promise.all([
+    loadAccounts(), loadIndex(),
+    fetch('data/icons/manifest.json').then((r) => (r.ok ? r.json() : { icons: {} })).catch(() => ({ icons: {} })),
+  ]);
+  setIcons(Object.keys(manifest.icons || {}));
 
   document.getElementById('search').addEventListener('submit', async (e) => {
     e.preventDefault();

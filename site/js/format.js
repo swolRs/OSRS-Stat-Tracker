@@ -47,6 +47,14 @@ export const SKILL_ICONS = {
   farming: '🌱', runecraft: '🌀', hunter: '🐾', construction: '🏠', sailing: '⛵',
 };
 
+// Wiki icons downloaded by scripts/fetch-icons.mjs; emoji when there isn't one.
+let ICONS = new Set();
+export function setIcons(keys) { ICONS = new Set(keys); }
+export function icon(key) {
+  if (ICONS.has(key)) return `<img class="ico" src="data/icons/${key}.png" alt="" loading="lazy">`;
+  return SKILL_ICONS[key] ? `<span class="ico ico-emoji">${SKILL_ICONS[key]}</span>` : '';
+}
+
 const NOT_BOSSES = new Set([
   'league_points', 'deadman_points', 'bounty_hunter_hunter', 'bounty_hunter_rogue',
   'bounty_hunter_legacy_hunter', 'bounty_hunter_legacy_rogue', 'lms_rank', 'pvp_arena_rank',

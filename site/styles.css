@@ -186,3 +186,11 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
 .hero .toolbar { margin-top: .5rem; }
 .skill-ranks { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; margin-top: .4rem; padding-top: .4rem; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 .skill-ranks div { display: flex; gap: .3rem; align-items: baseline; white-space: nowrap; }
+.ico { width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: -0.25em; display: inline-block; image-rendering: auto; }
+.ico-emoji { width: auto; height: auto; vertical-align: baseline; }
+.skill-top .icon .ico { width: 1.5em; height: 1.5em; }
+.clue { position: relative; }
+.clue-icon { position: absolute; top: .75rem; right: .75rem; }
+.clue-icon .ico { width: 2em; height: 2em; }
+.pet-icon { width: 2.2em; flex: 0 0 2.2em; text-align: center; }
+.pet-icon .ico { width: 2.2em; height: 2.2em; }

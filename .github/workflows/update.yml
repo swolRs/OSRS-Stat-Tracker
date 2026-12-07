@@ -40,6 +40,10 @@ jobs:
         if: github.event_name != 'push'
         run: node scripts/snapshot.mjs
 
+      - name: Fetch wiki icons (only new ones)
+        if: github.event_name != 'push'
+        run: node scripts/fetch-icons.mjs
+
       - name: Commit new data
         if: github.event_name != 'push'
         run: |
