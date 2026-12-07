@@ -1,1 +1,13 @@
-{ "updated": null, "players": [] }
+{
+  "updated": "2026-12-07T21:37:46.249Z",
+  "players": [
+    {
+      "name": "Talented",
+      "slug": "talented",
+      "type": "ironman",
+      "main": true,
+      "lastChecked": "2026-12-07T21:37:39.961Z",
+      "snapshots": 11
+    }
+  ]
+}
