@@ -17,10 +17,12 @@ async function getJson(url) {
 
 async function main() {
   await mkdir(`${DATA_DIR}/clog`, { recursive: true });
-  const cats = await getJson(`${API}/category_parameters.php`);
+  // The category list comes back as plain comma-separated text.
+  const res = await fetch(`${API}/category_parameters.php`, { headers: { 'User-Agent': USER_AGENT } });
+  const text = (await res.text()).trim();
+  const cats = text.replace(/<[^>]*>/g, '').split(/[,\n]/).map((c) => c.trim()).filter((c) => /^[a-z0-9_]+$/.test(c));
   await writeFile(`${DATA_DIR}/clog/_categories.json`, JSON.stringify(cats, null, 2) + '\n');
-  const names = Array.isArray(cats) ? cats : Object.values(cats).flat();
-  const catParam = names.map((c) => (typeof c === 'string' ? c : c.key || c.name || c.parameter)).filter(Boolean).join(',');
+  const catParam = cats.includes('all') ? 'all' : cats.join(',');
 
   const accounts = await loadAccounts();
   for (const name of [accounts.main, ...accounts.watchlist].filter(Boolean)) {
