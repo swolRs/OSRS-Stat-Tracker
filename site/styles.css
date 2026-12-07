@@ -184,3 +184,5 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
   .tbl { font-size: .82rem; }
 }
 .hero .toolbar { margin-top: .5rem; }
+.skill-ranks { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; margin-top: .4rem; padding-top: .4rem; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+.skill-ranks div { display: flex; gap: .3rem; align-items: baseline; white-space: nowrap; }

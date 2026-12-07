@@ -306,6 +306,8 @@ async function renderGains(el, acc) {
 // ---- Stats --------------------------------------------------------------
 async function renderStats(el, acc) {
   const skills = Object.entries(acc.latest.s).filter(([k]) => k !== 'overall');
+  const today = acc.tracked ? gainsForPeriod(acc.snapshots, 'day') : null;
+  const modeLabel = { ironman: 'Iron', ironman_ex_hardcore: 'Iron', hardcore: 'HCIM', ultimate: 'UIM' }[acc.type];
   const draw = () => {
     const v = prefs.virtual;
     const total = v ? virtualTotal(acc.latest.s) : acc.latest.s.overall?.[1];
@@ -316,12 +318,16 @@ async function renderStats(el, acc) {
       return `<div class="skill card ${lvl >= 99 ? 'maxed' : ''}">
         <div class="skill-top"><span class="icon">${SKILL_ICONS[k] || '•'}</span><span class="name">${esc(displayName(k, acc.names))}</span><span class="lvl">${lvl ?? '–'}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
-        <div class="skill-meta"><span title="${fmt(xp)} XP">${short(xp)} xp</span><span>${next == null ? 'Max' : short(next) + ' to go'}</span><span>${rank ? '#' + short(rank) : 'Unranked'}</span></div>
+        <div class="skill-meta"><span title="${fmt(xp)} XP">${short(xp)} xp</span><span>${next == null ? 'Max' : short(next) + ' to go'}</span></div>
+        <div class="skill-ranks">
+          <div><span class="muted">Rank</span> <b title="${rank ? '#' + fmt(rank) : ''}">${rank ? '#' + short(rank) : 'Unranked'}</b> ${today ? `<span class="small">${rankChange(today.skills[k]?.rank)}</span>` : ''}</div>
+          ${modeLabel ? `<div><span class="muted">${modeLabel}</span> <b title="${acc.latest.m?.[k] ? '#' + fmt(acc.latest.m[k]) : ''}">${acc.latest.m?.[k] ? '#' + short(acc.latest.m[k]) : 'Unranked'}</b> ${today ? `<span class="small">${rankChange(today.skills[k]?.modeRank)}</span>` : ''}</div>` : ''}
+        </div>
       </div>`;
     }).join('');
     el.querySelector('#total-level').textContent = fmt(total);
   };
-  el.innerHTML = header(acc) + `<div class="toolbar"><label class="switch"><input type="checkbox" id="virt" ${prefs.virtual ? 'checked' : ''}><span></span> Virtual levels</label><span class="muted">Total level: <b id="total-level"></b></span></div><div id="stat-grid" class="skill-grid"></div>`;
+  el.innerHTML = header(acc) + `<div class="toolbar"><label class="switch"><input type="checkbox" id="virt" ${prefs.virtual ? 'checked' : ''}><span></span> Virtual levels</label><span class="muted">Total level: <b id="total-level"></b></span>${acc.tracked ? '<span class="muted small">Arrows show rank change today</span>' : ''}</div><div id="stat-grid" class="skill-grid"></div>`;
   el.querySelector('#virt').addEventListener('change', (e) => { prefs.virtual = e.target.checked; savePrefs(); draw(); });
   draw();
 }
