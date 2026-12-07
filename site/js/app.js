@@ -1,7 +1,7 @@
 import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
-import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
+import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
 import { fmt, short, signed, trendClass, rankChange, displayName, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
@@ -386,19 +386,92 @@ async function renderClues(el, acc) {
 }
 
 // ---- Collection log -----------------------------------------------------
+const CLOG_GROUPS = [
+  ['bosses', 'Bosses', null], ['raids', 'Raids', 'chambers_of_xeric'], ['clues', 'Clues', 'beginner_treasure_trails'],
+  ['minigames', 'Minigames', 'barbarian_assault'], ['other', 'Other', 'aerial_fishing'],
+];
+const wikiImg = (name) => `https://oldschool.runescape.wiki/images/${encodeURIComponent(name.replace(/ /g, '_'))}.png`;
+const clogTitle = (key) => titleizeClog(key);
+function titleizeClog(key) {
+  return displayName(key).replace(/^The /, 'The ').replace(/ And /g, ' & ');
+}
+
 async function renderCollection(el, acc) {
   const cl = acc.latest.a.collections_logged;
-  const periods = acc.tracked ? ['day', 'week', 'month', 'year'].map((p) => [p, gainsForPeriod(acc.snapshots, p).activities.collections_logged]) : [];
-  const labels = { day: 'Today', week: '7 days', month: '30 days', year: '365 days' };
+  const periods = acc.tracked ? ['day', 'week', 'month'].map((p) => [p, gainsForPeriod(acc.snapshots, p).activities.collections_logged]) : [];
+  const labels = { day: 'Today', week: '7 days', month: '30 days' };
+  const log = await loadClog(acc.name);
+
   el.innerHTML = header(acc) + `
     <section class="tiles">
-      <div class="tile card"><span class="label">Collections logged</span><b>${fmt(cl?.[1])}</b></div>
+      <div class="tile card"><span class="label">Collections logged</span><b>${fmt(log?.total_collections_finished ?? cl?.[1])}${log ? `<span class="muted small"> / ${fmt(log.total_collections_available)}</span>` : ''}</b></div>
       <div class="tile card"><span class="label">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankLabel}</span><b>${cl?.[0] ? '#' + fmt(cl[0]) : 'Unranked'}</b></div>
+      ${log ? `<div class="tile card"><span class="label">Categories complete</span><b>${fmt(log.total_categories_finished)}<span class="muted small"> / ${fmt(log.total_categories_available)}</span></b></div>` : ''}
       ${periods.map(([p, v]) => `<div class="tile card"><span class="label">${labels[p]}</span><b class="${trendClass(v?.score)}">${signed(v?.score ?? 0)}</b></div>`).join('')}
     </section>
-    <section class="card"><div class="card-head"><h2>Collection log over time</h2></div><div id="clline"></div></section>
-    <section class="card"><p class="muted small">The Hiscores give the total number of collection log slots filled (ranked from 500). Item-by-item tracking through RuneLite is planned as a later add-on.</p></section>`;
+    <div id="clog-body"></div>
+    <section class="card"><div class="card-head"><h2>Collections logged over time</h2></div><div id="clline"></div></section>`;
   lineChart(el.querySelector('#clline'), acc.snapshots.filter((s) => s.a.collections_logged?.[1] != null).map((s) => ({ t: Date.parse(s.t), v: s.a.collections_logged[1] })), { label: 'Collections logged over time' });
+
+  const body = el.querySelector('#clog-body');
+  if (!log?.items) {
+    body.innerHTML = `<section class="card"><h2>Full collection log</h2><p class="muted">No collection log synced for ${esc(acc.name)} yet. Install the <b>Temple OSRS</b> plugin in RuneLite, turn on collection log sync, then open the collection log in game and click through the tabs. It shows up here after the next update.</p></section>`;
+    return;
+  }
+
+  // Split categories into groups using the order TempleOSRS lists them in.
+  const keys = Object.keys(log.items);
+  const groupOf = {};
+  let g = 0;
+  for (const k of keys) {
+    while (g + 1 < CLOG_GROUPS.length && CLOG_GROUPS[g + 1][2] === k) g++;
+    groupOf[k] = CLOG_GROUPS[g][0];
+  }
+  const recent = keys.flatMap((k) => log.items[k].filter((i) => i.count > 0 && i.date).map((i) => ({ ...i, cat: k })))
+    .sort((a, b) => b.date - a.date);
+  const distinctDates = new Set(recent.map((i) => i.date)).size;
+
+  let group = sessionStorage.getItem('ost.clogGroup') || 'bosses';
+  let showMissing = localStorage.getItem('ost.clogMissing') !== 'off';
+  let query = '';
+
+  const itemHtml = (i) => `<div class="clog-item ${i.count > 0 ? 'got' : 'missing'}" title="${esc(i.name)}${i.count > 0 ? ` ×${fmt(i.count)}` : ' (missing)'}">
+      <img src="${wikiImg(i.name)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      ${i.count > 1 ? `<span class="qty">${short(i.count)}</span>` : ''}
+    </div>`;
+
+  const draw = () => {
+    const q = query.toLowerCase();
+    const cats = keys.filter((k) => (q ? true : groupOf[k] === group)).map((k) => {
+      let items = log.items[k];
+      if (q) items = items.filter((i) => i.name.toLowerCase().includes(q) || clogTitle(k).toLowerCase().includes(q));
+      return [k, items];
+    }).filter(([, items]) => items.length);
+    body.querySelector('#clog-cats').innerHTML = cats.map(([k, items]) => {
+      const all = log.items[k];
+      const got = all.filter((i) => i.count > 0).length;
+      const shown = showMissing ? items : items.filter((i) => i.count > 0);
+      return `<section class="card clog-cat ${got === all.length ? 'complete' : ''}">
+        <div class="card-head"><h3>${esc(clogTitle(k))}</h3><span class="small ${got === all.length ? 'up' : 'muted'}">${got} / ${all.length}</span></div>
+        <div class="bar"><i style="width:${Math.round((got / all.length) * 100)}%"></i></div>
+        <div class="clog-items">${shown.map(itemHtml).join('') || '<span class="muted small">None yet</span>'}</div>
+      </section>`;
+    }).join('') || '<p class="muted">No matches.</p>';
+  };
+
+  body.innerHTML = `
+    ${distinctDates > 1 ? `<section class="card"><div class="card-head"><h2>Newest items</h2></div><div class="clog-recent">${recent.slice(0, 12).map((i) => `<div class="recent-item">${itemHtml(i)}<div><b>${esc(i.name)}</b><span class="muted small">${esc(clogTitle(i.cat))} · ${new Date(i.date * 1000).toLocaleDateString()}</span></div></div>`).join('')}</div></section>` : ''}
+    <section class="card">
+      <div class="card-head"><h2>Full collection log</h2><span class="muted small">Synced through TempleOSRS · ${log.last_changed ? 'last change ' + new Date(log.last_changed * 1000).toLocaleString() : ''}</span></div>
+      <div class="toolbar">${segmented('cgroup', CLOG_GROUPS.map(([k, l]) => [k, l]), group)}
+        <input type="text" id="clog-search" placeholder="Find an item…" style="max-width:220px">
+        <label class="switch"><input type="checkbox" id="clog-missing" ${showMissing ? 'checked' : ''}><span></span> Show missing</label></div>
+    </section>
+    <div id="clog-cats" class="clog-grid"></div>`;
+  onSeg(body, 'cgroup', (v) => { group = v; sessionStorage.setItem('ost.clogGroup', v); body.querySelectorAll('[data-seg="cgroup"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
+  body.querySelector('#clog-search').addEventListener('input', (e) => { query = e.target.value.trim(); draw(); });
+  body.querySelector('#clog-missing').addEventListener('change', (e) => { showMissing = e.target.checked; localStorage.setItem('ost.clogMissing', showMissing ? 'on' : 'off'); draw(); });
+  draw();
 }
 
 // ---- Pets ---------------------------------------------------------------
@@ -413,12 +486,18 @@ const localPetsKey = (name) => `ost.pets.${slug(name)}`;
 async function renderPets(el, acc) {
   const pub = (await loadPublicPets())[acc.name] || (await loadPublicPets())[slug(acc.name)] || [];
   const local = JSON.parse(localStorage.getItem(localPetsKey(acc.name)) || 'null');
-  let owned = new Set(local ?? pub);
+  // Synced collection log knows which pets you have.
+  const log = await loadClog(acc.name);
+  const logPets = log?.items?.all_pets || null;
+  const extra = (logPets || []).filter((i) => !PETS.some((p) => p.name.toLowerCase() === i.name.toLowerCase())).map((i) => ({ name: i.name, source: 'Collection log', keys: [], rate: null }));
+  const ALL_PETS = [...PETS, ...extra];
+  const fromLog = logPets ? ALL_PETS.filter((p) => logPets.some((i) => i.count > 0 && i.name.toLowerCase() === p.name.toLowerCase())).map((p) => p.name) : null;
+  let owned = new Set(fromLog ?? local ?? pub);
   let filter = 'all';
 
   const draw = () => {
-    const list = PETS.filter((p) => filter === 'all' || (filter === 'owned' ? owned.has(p.name) : !owned.has(p.name)));
-    el.querySelector('#pet-count').textContent = `${owned.size} / ${PETS.length}`;
+    const list = ALL_PETS.filter((p) => filter === 'all' || (filter === 'owned' ? owned.has(p.name) : !owned.has(p.name)));
+    el.querySelector('#pet-count').textContent = `${owned.size} / ${ALL_PETS.length}`;
     el.querySelector('#pet-list').innerHTML = list.map((p) => {
       const kc = petKc(p, acc.latest.a);
       const chance = chanceByNow(p.rate, kc);
@@ -426,7 +505,7 @@ async function renderPets(el, acc) {
       let dry = '';
       if (!has && chance != null && kc > 0) dry = `<span class="small ${chance > 0.5 ? 'down' : 'muted'}">${Math.round(chance * 100)}% would have it by now</span>`;
       return `<label class="pet card ${has ? 'owned' : ''}">
-        <input type="checkbox" data-pet="${esc(p.name)}" ${has ? 'checked' : ''}>
+        <input type="checkbox" data-pet="${esc(p.name)}" ${has ? 'checked' : ''} ${fromLog ? 'disabled' : ''}>
         <span class="pet-icon">${icon('pet_' + slug(p.name))}</span>
         <div class="pet-body"><b>${esc(p.name)}</b><span class="muted small">${esc(p.source)}${p.rate ? ` · 1/${fmt(p.rate)}` : ''}</span>
         ${kc != null ? `<span class="small">${fmt(kc)} kc</span>` : ''}${dry}</div>
@@ -436,8 +515,8 @@ async function renderPets(el, acc) {
 
   el.innerHTML = header(acc) + `
     <section class="card"><div class="card-head"><h2>Pets <span class="muted" id="pet-count"></span></h2>${segmented('pfilter', [['all', 'All'], ['owned', 'Owned'], ['missing', 'Missing']], filter)}</div>
-    <p class="muted small">Pets aren't on the Hiscores, so tick the ones you have. Ticks save in this browser. To show them to everyone, use “Publish” and paste into <code>pets.json</code> on GitHub.</p>
-    <div class="toolbar"><button class="btn" id="pet-publish">Publish to site</button>${local ? '<button class="btn ghost" id="pet-reset">Reset to published</button>' : ''}</div>
+    ${fromLog ? '<p class="muted small">Filled in from your synced collection log.</p>' : `<p class="muted small">Pets aren't on the Hiscores, so tick the ones you have (or sync your collection log with the Temple OSRS RuneLite plugin to fill this in). Ticks save in this browser. To show them to everyone, use “Publish” and paste into <code>pets.json</code> on GitHub.</p>
+    <div class="toolbar"><button class="btn" id="pet-publish">Publish to site</button>${local ? '<button class="btn ghost" id="pet-reset">Reset to published</button>' : ''}</div>`}
     <div id="pet-list" class="pet-grid"></div></section>`;
 
   onSeg(el, 'pfilter', (v) => { filter = v; el.querySelectorAll('[data-seg="pfilter"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
@@ -448,7 +527,7 @@ async function renderPets(el, acc) {
     localStorage.setItem(localPetsKey(acc.name), JSON.stringify([...owned]));
     draw();
   });
-  el.querySelector('#pet-publish').addEventListener('click', async () => {
+  el.querySelector('#pet-publish')?.addEventListener('click', async () => {
     const all = { ...(await loadPublicPets()), [acc.name]: [...owned].sort() };
     await navigator.clipboard?.writeText(JSON.stringify(all, null, 2) + '\n');
     window.open(`https://github.com/${REPO}/edit/main/pets.json`, '_blank', 'noopener');

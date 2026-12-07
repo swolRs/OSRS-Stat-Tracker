@@ -197,3 +197,17 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
 .badge { display: inline-flex; align-items: center; gap: .3em; }
 .badge .helmet { width: 1.1em; height: 1.1em; vertical-align: middle; }
 .hero-stats .secondary b { font-size: 1.05rem; color: var(--muted); }
+
+/* Collection log */
+.clog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--gap); }
+.clog-cat h3 { margin: 0; font-size: .95rem; }
+.clog-cat.complete { border-color: var(--up); }
+.clog-items { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .6rem; }
+.clog-item { position: relative; width: 40px; height: 40px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); display: grid; place-items: center; }
+.clog-item img { max-width: 32px; max-height: 32px; }
+.clog-item.missing img { opacity: .25; filter: grayscale(1); }
+.clog-item.got { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.clog-item .qty { position: absolute; top: 0; left: 2px; font-size: 10px; font-weight: 700; color: #ffde00; text-shadow: 1px 1px 0 #000; }
+.clog-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; }
+.recent-item { display: flex; gap: .6rem; align-items: center; }
+.recent-item > div:last-child { display: flex; flex-direction: column; }

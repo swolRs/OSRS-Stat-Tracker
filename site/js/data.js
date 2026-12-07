@@ -25,6 +25,14 @@ export async function loadPlayer(name) {
   return player;
 }
 
+// Collection log synced through the Temple OSRS RuneLite plugin, or null.
+export async function loadClog(name) {
+  const res = await fetch(`data/clog/${slug(name)}.json?v=${Date.now()}`);
+  if (!res.ok) return null;
+  const json = await res.json();
+  return { fetched: json.fetched, ...(json.data?.data || json.data || {}) };
+}
+
 // ---- Rank view -----------------------------------------------------------
 // For ironman-type accounts the account's own table (ironman, HCIM, UIM) is
 // the rank that matters, so we swap it in as the main rank everywhere and

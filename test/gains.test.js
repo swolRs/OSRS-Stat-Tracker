@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { gainsBetween, gainsForPeriod, dailySeries, startOfDay, dayKey, shouldStore, topRankedSkills, baselineAt } from '../lib/gains.js';
+import { pruneSnapshots, gainsBetween, gainsForPeriod, dailySeries, startOfDay, dayKey, shouldStore, topRankedSkills, baselineAt } from '../lib/gains.js';
 
 const snap = (t, xp, rank, kc = 0) => ({
   t, s: { overall: [rank, 1500, xp], attack: [rank * 2, 80, xp / 2], mining: [rank * 3, 70, xp / 4] },
@@ -68,13 +68,23 @@ test('dailySeries shows zero on days with no snapshot', () => {
   assert.deepEqual(s.map((d) => d.xp), [0, 300, 0]);
 });
 
-test('shouldStore: changes and new days only', () => {
+test('shouldStore: stores XP, score and rank changes only', () => {
   const a = snap('2026-12-07T15:00:00Z', 1000, 5);
   assert.equal(shouldStore(null, a), true);
-  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1000, 4)), false);
-  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1001, 4)), true);
-  assert.equal(shouldStore(a, snap('2026-12-08T07:00:00Z', 1000, 4)), true);
-  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1000, 4, 1)), true);
+  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1000, 5)), false);
+  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1000, 4)), true);
+  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1001, 5)), true);
+  assert.equal(shouldStore(a, snap('2026-12-07T17:00:00Z', 1000, 5, 1)), true);
+});
+
+test('pruneSnapshots keeps recent ones and the last per day before that', () => {
+  const now = Date.parse('2026-12-07T21:00:00Z');
+  const snaps = [
+    snap('2026-10-01T14:00:00Z', 1, 1), snap('2026-10-01T20:00:00Z', 2, 1), // same old day
+    snap('2026-10-02T14:00:00Z', 3, 1),
+    snap('2026-12-06T14:00:00Z', 4, 1), snap('2026-12-06T16:00:00Z', 5, 1),
+  ];
+  assert.deepEqual(pruneSnapshots(snaps, now).map((s) => s.s.overall[2]), [2, 3, 4, 5]);
 });
 
 test('topRankedSkills sorts by best rank and respects the limit', () => {

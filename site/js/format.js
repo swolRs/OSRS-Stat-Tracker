@@ -24,7 +24,7 @@ export const trendClass = (n) => (n == null || n === 0 ? 'flat' : n > 0 ? 'up' :
 // Rank change as arrows: positive = places gained.
 export function rankChange(n) {
   if (n == null || n === 0) return `<span class="flat">–</span>`;
-  return `<span class="${n > 0 ? 'up' : 'down'}">${n > 0 ? '▲' : '▼'} ${Math.abs(n).toLocaleString('en-US')}</span>`;
+  return `<span class="${n > 0 ? 'up' : 'down'}" title="${n > 0 ? 'Gained' : 'Lost'} ${Math.abs(n).toLocaleString('en-US')} rank${Math.abs(n) === 1 ? '' : 's'}">${n > 0 ? '▲ +' : '▼ −'}${Math.abs(n).toLocaleString('en-US')}</span>`;
 }
 
 export function titleize(key) {

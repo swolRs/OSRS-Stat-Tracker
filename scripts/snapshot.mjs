@@ -4,7 +4,7 @@
 
 import { mkdir } from 'node:fs/promises';
 import { hiscoresUrl, parseHiscores, detectType, ranksOnly, MODES } from '../lib/hiscores.js';
-import { shouldStore } from '../lib/gains.js';
+import { shouldStore, pruneSnapshots } from '../lib/gains.js';
 import { DATA_DIR, loadAccounts, loadPlayer, savePlayer, writeIndex, sleep } from './store.mjs';
 
 const USER_AGENT = 'osrs-stat-tracker (personal stats dashboard)';
@@ -40,6 +40,7 @@ export async function snapshotAccount(name, now = new Date()) {
   const last = player.snapshots[player.snapshots.length - 1];
   const stored = shouldStore(last, snap);
   if (stored) player.snapshots.push(snap);
+  player.snapshots = pruneSnapshots(player.snapshots);
   await savePlayer(player);
   return { name, ok: true, type, stored };
 }
