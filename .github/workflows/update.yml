@@ -44,6 +44,10 @@ jobs:
         if: github.event_name != 'push'
         run: node scripts/fetch-icons.mjs
 
+      - name: Fetch collection log from TempleOSRS
+        if: github.event_name != 'push'
+        run: node scripts/fetch-clog.mjs
+
       - name: Commit new data
         if: github.event_name != 'push'
         run: |
