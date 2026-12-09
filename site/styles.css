@@ -38,6 +38,8 @@ textarea { font-family: ui-monospace, monospace; font-size: .8rem; margin-top: .
 select { width: auto; }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .icon-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: calc(var(--radius) * .7); padding: .3rem .55rem; cursor: pointer; font: inherit; }
+.loot-link { white-space: nowrap; text-decoration: none; }
+.loot-link:hover { text-decoration: none; }
 .icon-btn:hover, .icon-btn.on { color: var(--accent); border-color: var(--accent); }
 
 .nav { display: flex; gap: .25rem; overflow-x: auto; padding: .5rem var(--gap); border-bottom: 1px solid var(--border); background: var(--bg); }
@@ -180,6 +182,7 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
 
 @media (max-width: 640px) {
   .brand span { display: none; }
+  .loot-link span { display: none; }
   .topbar { flex-wrap: wrap; gap: .5rem; }
   .search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
   #picker { margin-left: auto; max-width: 55vw; }

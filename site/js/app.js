@@ -60,13 +60,16 @@ function parseRoute() {
   return { page: PAGES[page] || GLOBAL_PAGES[page] ? page : 'dashboard', name: name || state.accounts?.main };
 }
 
+const LOOT_URL = 'https://claude.ai/artifact/Bk44PMNCmV2xUAVLRaNXAK';
+
 export const link = (page, name) => `#/${page}${name ? '/' + encodeURIComponent(name) : ''}`;
 
 function renderNav(page, name) {
   const nav = document.getElementById('nav');
   nav.innerHTML = Object.entries(PAGES).map(([k, p]) => `<a href="${link(k, name)}" class="${k === page ? 'active' : ''}">${p.label}</a>`).join('')
     + '<span class="nav-sep"></span>'
-    + Object.entries(GLOBAL_PAGES).map(([k, p]) => `<a href="${link(k)}" class="${k === page ? 'active' : ''}">${p.label}</a>`).join('');
+    + Object.entries(GLOBAL_PAGES).map(([k, p]) => `<a href="${link(k)}" class="${k === page ? 'active' : ''}">${p.label}</a>`).join('')
+    + `<a href="${LOOT_URL}" target="_blank" rel="noopener">💰 Loot ↗</a>`;
 }
 
 function renderPicker(name) {
