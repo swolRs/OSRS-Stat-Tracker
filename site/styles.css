@@ -230,3 +230,39 @@ main { max-width: 1200px; margin: 0 auto; padding: var(--gap); display: flex; fl
 .clog-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem; }
 .recent-item { display: flex; gap: .6rem; align-items: center; }
 .recent-item > div:last-child { display: flex; flex-direction: column; }
+
+/* Wiki links: names keep their colour, underline on hover */
+a.wiki { color: inherit; text-decoration: none; }
+a.wiki:hover, a.wiki:focus-visible { color: var(--accent2); text-decoration: underline; }
+.label a.wiki { color: inherit; }
+
+/* Records */
+.tiles.records { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.record { gap: .15rem; background: var(--bg); }
+.record b { font-size: 1.4rem; }
+.record .small { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.skill-records summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5rem; }
+.skill-records summary::-webkit-details-marker { display: none; }
+.skill-records summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.skill-records[open] summary::before { transform: rotate(90deg); }
+.skill-records summary h2 { display: inline; }
+.skill-records[open] summary { margin-bottom: .75rem; }
+
+/* When you play heatmap */
+.heat { display: grid; grid-template-columns: 2.4rem repeat(12, minmax(0, 1fr)); gap: 3px; align-items: center; }
+.heat-hour { font-size: .68rem; color: var(--muted); text-align: left; white-space: nowrap; overflow: visible; }
+.heat-day { font-size: .75rem; color: var(--muted); }
+.heat-cell, .heat-legend i { aspect-ratio: 2.4; min-height: 18px; border-radius: calc(var(--radius) * .35); border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) var(--lvl), var(--surface2)); }
+.heat-cell { padding: 0; cursor: pointer; font: inherit; }
+.heat-cell:hover, .heat-cell:focus-visible, .heat-cell.on { outline: 2px solid var(--text); outline-offset: 1px; }
+.heat-foot { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-top: .6rem; min-height: 1.4em; }
+.heat-legend { display: inline-flex; align-items: center; gap: 3px; }
+.heat-legend i { display: inline-block; width: 16px; min-height: 12px; aspect-ratio: auto; height: 12px; }
+@media (max-width: 640px) {
+  .heat { grid-template-columns: 2rem repeat(12, minmax(0, 1fr)); gap: 2px; }
+  .heat-hour { font-size: .6rem; }
+  .heat-cell { aspect-ratio: 1; min-height: 0; }
+  .tiles.records { grid-template-columns: 1fr 1fr; }
+  .record b { font-size: 1.15rem; }
+}

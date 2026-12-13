@@ -1,5 +1,7 @@
 // Display helpers: numbers, names, categories, icons.
 
+import { wikiUrl } from '../lib/wiki.js';
+
 export const fmt = (n) => (n == null ? '–' : Number(n).toLocaleString('en-US'));
 
 export function short(n) {
@@ -37,6 +39,12 @@ export function titleize(key) {
 
 export function displayName(key, names = {}) {
   return names[key] || titleize(key);
+}
+
+// Name that opens its OSRS Wiki page in a new tab. `label` overrides the text.
+export function wikiLink(key, names = {}, label = null) {
+  const name = displayName(key, names);
+  return `<a class="wiki" href="${esc(wikiUrl(key, name))}" target="_blank" rel="noopener" title="${esc(name)} on the OSRS Wiki">${esc(label ?? name)}</a>`;
 }
 
 export const SKILL_ICONS = {

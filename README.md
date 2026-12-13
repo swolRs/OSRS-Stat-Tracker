@@ -8,11 +8,13 @@ Everything runs on GitHub. There's no server to look after.
 
 - **Dashboard:** today's XP, rank change and levels; a daily gains chart (7, 30 or 90 days) with Overall rank on top; top gains; top ranked skills; boss kills this week; clues and collection log.
 - **Gains:** every skill, boss, clue tier and minigame for today, 7, 30 or 365 days. XP, levels, rank change, and ironman-table rank change.
+- **Records:** best XP day, week and month, biggest rank gain and most boss kills in a day, best day for each skill, and XP streaks. Tap a date to open that day on Gains. Also a "When you play" heatmap of XP or boss kills by weekday and 2-hour block.
 - **Stats:** all skills with level, XP, rank and progress, with a virtual levels toggle (up to 126).
 - **Top ranks:** best-ranked skills (top 5, 10, 15 or all) and Overall rank over time.
 - **Bosses, Clues, Collection log:** counts, ranks and increases.
 - **Pets:** tick the pets you have. Shows kill count at each pet's source and how likely you'd have it by now.
 - **Watchlist and Saved:** tracked accounts, plus every player you've searched for (saved in your browser).
+- **Wiki links:** every skill, boss, raid, clue tier and activity name opens its OSRS Wiki page.
 - **Theme:** nine built-in skins, every colour editable, fonts, text size, roundness, spacing, card style, shadows. Save your own skins and share them as a code.
 
 Any account type works: regular, ironman, hardcore, ultimate and de-ironed. The type is detected automatically from which Hiscores tables the name appears on.

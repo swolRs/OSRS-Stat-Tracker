@@ -1,8 +1,10 @@
 import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
+import { computeRecords } from '../lib/records.js';
+import { playHeatmap, MAX_GAP_HOURS } from '../lib/heatmap.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
 import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
-import { fmt, short, signed, trendClass, rankChange, displayName, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
+import { fmt, short, signed, trendClass, rankChange, displayName, wikiLink, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
 import { PETS, petKc, chanceByNow } from './pets.js';
@@ -13,7 +15,7 @@ const state = { accounts: null, index: null, current: null };
 
 // ---- Preferences --------------------------------------------------------
 const PREFS_KEY = 'ost.prefs';
-const prefs = Object.assign({ topN: 10, virtual: false, chartDays: 30, bossSort: 'kc' }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+const prefs = Object.assign({ topN: 10, virtual: false, chartDays: 30, bossSort: 'kc', heatMetric: 'xp', heatRange: 'all' }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
 const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 
 // ---- Account loading ----------------------------------------------------
@@ -41,6 +43,7 @@ async function getAccount(name) {
 const PAGES = {
   dashboard: { label: 'Dashboard', render: renderDashboard },
   gains: { label: 'Gains', render: renderGains },
+  records: { label: 'Records', render: renderRecords },
   stats: { label: 'Stats', render: renderStats },
   ranks: { label: 'Top ranks', render: renderRanks },
   bosses: { label: 'Bosses', render: renderBosses },
@@ -221,7 +224,7 @@ async function renderDashboard(el, acc) {
   if (!acc.tracked) bw.innerHTML = needsHistory(acc);
   else {
     const rows = Object.entries(week.activities).filter(([k, v]) => categoryOf(k) === 'boss' && v.score > 0).sort((a, b) => b[1].score - a[1].score).slice(0, 8);
-    bw.innerHTML = rows.length ? `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.score)}</td><td class="num muted">${fmt(v.now.score)} kc</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No boss kills this week.</p>';
+    bw.innerHTML = rows.length ? `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num up">+${fmt(v.score)}</td><td class="num muted">${fmt(v.now.score)} kc</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No boss kills this week.</p>';
   }
 
   const cc = el.querySelector('#cluecl');
@@ -241,7 +244,7 @@ function topNSelect() {
 function drawTopRanks(target, acc) {
   const list = topRankedSkills(acc.latest, prefs.topN);
   target.innerHTML = list.length ? `<table class="tbl"><thead><tr><th>#</th><th>Skill</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankLabel}</th><th class="num">Level</th></tr></thead><tbody>${list.map((s, i) =>
-    `<tr><td class="muted">${i + 1}</td><td>${icon(s.key)} ${esc(displayName(s.key, acc.names))}</td><td class="num">#${fmt(s.rank)}</td><td class="num">${levelOf(s.xp, s.level)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No ranked skills.</p>';
+    `<tr><td class="muted">${i + 1}</td><td>${icon(s.key)} ${wikiLink(s.key, acc.names)}</td><td class="num">#${fmt(s.rank)}</td><td class="num">${levelOf(s.xp, s.level)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">No ranked skills.</p>';
 }
 
 function levelOf(xp, level) {
@@ -249,7 +252,7 @@ function levelOf(xp, level) {
 }
 
 function skillRows(rows, acc) {
-  return `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num up">+${fmt(v.xp)}</td><td class="num">${v.levels ? `<span class="up">+${v.levels} lvl</span>` : ''}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num up">+${fmt(v.xp)}</td><td class="num">${v.levels ? `<span class="up">+${v.levels} lvl</span>` : ''}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 // ---- Gains --------------------------------------------------------------
@@ -277,7 +280,7 @@ async function renderGains(el, acc) {
       const changed = rows.filter(([, v]) => v.score || v.rank);
       return `<section class="card"><div class="card-head"><h2>${title}</h2><span class="muted small">${changed.length} changed</span></div>
         <table class="tbl"><thead><tr><th>Name</th><th class="num">Gained</th><th class="num">Total</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} change</th></tr></thead><tbody>
-        ${rows.filter(([, v]) => v.now.score).map(([k, v]) => `<tr class="${v.score ? '' : 'dim'}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.score)}">${signed(v.score)}</td><td class="num">${fmt(v.now.score)}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'}
+        ${rows.filter(([, v]) => v.now.score).map(([k, v]) => `<tr class="${v.score ? '' : 'dim'}"><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num ${trendClass(v.score)}">${signed(v.score)}</td><td class="num">${fmt(v.now.score)}</td><td class="num">${rankChange(v.rank)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing yet.</td></tr>'}
         </tbody></table></section>`;
     };
 
@@ -286,7 +289,7 @@ async function renderGains(el, acc) {
       <section class="card"><div class="card-head"><h2>Overall XP</h2></div><div id="xpline"></div></section>
       <section class="card"><div class="card-head"><h2>Skills</h2></div>
       <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP gained</th><th class="num">Levels</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} change</th>${showMode ? `<th class="num">${acc.secondaryLabel || 'Regular rank'} change</th>` : ''}<th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} now</th></tr></thead><tbody>
-      ${skills.map(([k, v]) => `<tr class="${v.xp ? '' : 'dim'} ${k === 'overall' ? 'total' : ''}"><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num ${trendClass(v.xp)}">${signed(v.xp)}</td><td class="num ${trendClass(v.levels)}">${v.levels ? signed(v.levels) : ''}</td><td class="num">${rankChange(v.rank)}</td>${showMode ? `<td class="num">${rankChange(v.modeRank)}</td>` : ''}<td class="num muted">${v.now.rank ? '#' + fmt(v.now.rank) : '–'}</td></tr>`).join('')}
+      ${skills.map(([k, v]) => `<tr class="${v.xp ? '' : 'dim'} ${k === 'overall' ? 'total' : ''}"><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num ${trendClass(v.xp)}">${signed(v.xp)}</td><td class="num ${trendClass(v.levels)}">${v.levels ? signed(v.levels) : ''}</td><td class="num">${rankChange(v.rank)}</td>${showMode ? `<td class="num">${rankChange(v.modeRank)}</td>` : ''}<td class="num muted">${v.now.rank ? '#' + fmt(v.now.rank) : '–'}</td></tr>`).join('')}
       </tbody></table></section>
       <div class="grid-2">${actTable('boss', 'Bosses')}${actTable('clue', 'Clues')}${actTable('collection', 'Collection log')}${actTable('activity', 'Minigames & other')}</div>`;
 
@@ -307,6 +310,116 @@ async function renderGains(el, acc) {
   draw();
 }
 
+// ---- Records ------------------------------------------------------------
+const isBoss = (k) => categoryOf(k) === 'boss';
+const NOT_ENOUGH = '<span class="muted small">Not enough history yet</span>';
+const dayText = (key, opts = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) =>
+  new Date(key + 'T12:00:00Z').toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
+const dayLink = (acc, key) => `<a href="${link('gains', acc.name)}?day=${key}" title="Open this day on the Gains page">${dayText(key)}</a>`;
+const rangeText = (a, b) => `${dayText(a, { month: 'short', day: 'numeric' })} – ${dayText(b, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+async function renderRecords(el, acc) {
+  if (!acc.tracked) { el.innerHTML = header(acc) + `<section class="card">${needsHistory(acc)}</section>`; return; }
+  const r = computeRecords(acc.snapshots, { isBoss });
+  const none = r.daysMeasured === 0;
+  const tile = (label, value, sub) => `<div class="tile card record"><span class="label">${label}</span>${value}${sub ? `<span class="small">${sub}</span>` : ''}</div>`;
+  const rankWord = acc.rankShort === 'Rank' ? 'Overall rank' : 'Overall ' + acc.rankLabel.toLowerCase();
+
+  const tiles = [
+    tile('Best XP day', r.bestDay ? `<b class="up">+${short(r.bestDay.xp)}</b>` : NOT_ENOUGH, r.bestDay && dayLink(acc, r.bestDay.day)),
+    tile('Best week', r.bestWeek ? `<b class="up">+${short(r.bestWeek.xp)}</b>` : NOT_ENOUGH, r.bestWeek && `<span class="muted">Mon–Sun, ${rangeText(r.bestWeek.start, r.bestWeek.end)}</span>`),
+    tile('Best month', r.bestMonth ? `<b class="up">+${short(r.bestMonth.xp)}</b>` : NOT_ENOUGH, r.bestMonth && `<span class="muted">${dayText(r.bestMonth.start, { month: 'long', year: 'numeric' })}</span>`),
+    tile(`Biggest ${esc(rankWord)} gain in a day`, r.bestRankDay ? `<b class="up">▲ ${fmt(r.bestRankDay.rank)}</b>` : (none ? NOT_ENOUGH : '<span class="muted small">No day with a rank gain yet</span>'), r.bestRankDay && dayLink(acc, r.bestRankDay.day)),
+    tile('Most boss kills in a day', r.bestBossDay ? `<b>${fmt(r.bestBossDay.kills)}</b>` : (none ? NOT_ENOUGH : '<span class="muted small">No boss kills on a measured day yet</span>'), r.bestBossDay && `${icon(r.bestBossDay.boss)} ${wikiLink(r.bestBossDay.boss, acc.names)} · ${dayLink(acc, r.bestBossDay.day)}`),
+    tile('Longest streak', r.longestStreak ? `<b>${fmt(r.longestStreak.days)} day${r.longestStreak.days === 1 ? '' : 's'}</b>` : NOT_ENOUGH, r.longestStreak && `<span class="muted">${r.longestStreak.days === 1 ? dayText(r.longestStreak.start) : rangeText(r.longestStreak.start, r.longestStreak.end)}</span>`),
+    tile('Current streak', none ? NOT_ENOUGH : `<b class="${r.currentStreak.days ? 'up' : 'flat'}">${fmt(r.currentStreak.days)} day${r.currentStreak.days === 1 ? '' : 's'}</b>`, !none && (r.currentStreak.days ? `<span class="muted">since ${dayText(r.currentStreak.start, { month: 'short', day: 'numeric' })}</span>` : '<span class="muted">Gain XP today to start one</span>')),
+  ].join('');
+
+  const skills = Object.keys(acc.latest.s).filter((k) => k !== 'overall');
+  const skillRowsHtml = skills.map((k) => {
+    const b = r.skillBest[k];
+    return `<tr class="${b ? '' : 'dim'}"><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num ${b ? 'up' : 'muted'}">${b ? '+' + fmt(b.xp) : '–'}</td><td class="num">${b ? dayLink(acc, b.day) : '<span class="muted small">No gains yet</span>'}</td></tr>`;
+  }).join('');
+
+  el.innerHTML = header(acc) + `
+    <section class="card">
+      <div class="card-head"><h2>Records</h2><span class="muted small">${r.daysMeasured ? `From ${fmt(r.daysMeasured)} measured day${r.daysMeasured === 1 ? '' : 's'} · days start at midnight Central` : 'Days start at midnight Central'}</span></div>
+      <div class="tiles records">${tiles}</div>
+      <p class="muted small">A day counts once there's a saved update before its midnight and one during it, so days right after a long gap in history are left out. Tap a date to open that day on the Gains page.</p>
+    </section>
+    <section class="card">
+      <details class="skill-records" ${matchMedia('(min-width: 641px)').matches ? 'open' : ''}>
+        <summary><h2>Best day for each skill</h2></summary>
+        <table class="tbl"><thead><tr><th>Skill</th><th class="num">XP in a day</th><th class="num">Day</th></tr></thead><tbody>${skillRowsHtml}</tbody></table>
+      </details>
+    </section>
+    <section class="card" id="heat-card">
+      <div class="card-head"><h2>When you play</h2>
+        <div class="toolbar">${segmented('hmetric', [['xp', 'XP gained'], ['kills', 'Boss kills']], prefs.heatMetric)}${segmented('hrange', [['all', 'All time'], ['30', 'Last 30 days']], prefs.heatRange)}</div>
+      </div>
+      <div id="heatmap"></div>
+    </section>`;
+
+  const drawHeat = () => {
+    const since = prefs.heatRange === '30' ? Date.now() - 30 * 86_400_000 : null;
+    heatmapGrid(el.querySelector('#heatmap'), playHeatmap(acc.snapshots, { metric: prefs.heatMetric, since, isBoss }), prefs.heatMetric);
+  };
+  const segSet = (name, key) => onSeg(el, name, (v) => {
+    prefs[key] = v; savePrefs();
+    el.querySelectorAll(`[data-seg="${name}"] button`).forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    drawHeat();
+  });
+  segSet('hmetric', 'heatMetric');
+  segSet('hrange', 'heatRange');
+  drawHeat();
+}
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const hourText = (h) => `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`;
+const blockText = (b) => `${hourText(b * 2)}–${hourText((b * 2 + 2) % 24)}`;
+
+function heatmapGrid(target, h, metric) {
+  const unit = metric === 'xp' ? 'XP' : 'boss kills';
+  const val = (v) => (metric === 'xp' ? '+' + fmt(Math.round(v)) + ' XP' : fmt(Math.round(v * 10) / 10) + ' kill' + (Math.round(v * 10) / 10 === 1 ? '' : 's'));
+  if (!h.total) {
+    target.innerHTML = `<p class="muted">Not enough history yet: no ${unit} between saved updates in this range.</p>`;
+    return;
+  }
+  const level = (v) => (v <= 0 ? 0 : Math.max(8, Math.round(Math.sqrt(v / h.max) * 100)));
+  let html = '<div class="heat" role="grid" aria-label="' + esc(unit) + ' by weekday and time of day, Central time"><span></span>';
+  for (let b = 0; b < 12; b++) html += `<span class="heat-hour">${b % 2 === 0 ? hourText(b * 2) : ''}</span>`;
+  h.cells.forEach((row, d) => {
+    html += `<span class="heat-day">${DAYS[d]}</span>`;
+    row.forEach((v, b) => {
+      html += `<button class="heat-cell" data-d="${d}" data-b="${b}" style="--lvl:${level(v)}%" aria-label="${DAY_NAMES[d]} ${blockText(b)}: ${esc(val(v))}"></button>`;
+    });
+  });
+  html += '</div>';
+  html += `<div class="heat-foot"><span class="heat-info muted small" aria-live="polite">Hover or tap a square to see its total.</span>
+    <span class="heat-legend small muted">Less ${[0, 25, 50, 75, 100].map((l) => `<i style="--lvl:${l}%"></i>`).join('')} More</span></div>`;
+  html += `<p class="muted small">Approximate. ${unit === 'XP' ? 'XP' : 'Kills'} gained between two saved updates is credited to the 2-hour block of the later one; when updates are further apart (missed runs), it's spread evenly over the blocks in between. Gaps over ${MAX_GAP_HOURS / 24} days are left out. Times are Central.${h.from ? ` Based on ${metric === 'xp' ? short(h.total) + ' XP' : fmt(h.total) + ' kills'} since ${new Date(h.from).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.` : ''}</p>`;
+  target.innerHTML = html;
+
+  const info = target.querySelector('.heat-info');
+  let pinned = null;
+  const show = (cell) => {
+    if (!cell) { info.textContent = 'Hover or tap a square to see its total.'; return; }
+    const d = +cell.dataset.d; const b = +cell.dataset.b;
+    info.innerHTML = `<b>${DAY_NAMES[d]} ${blockText(b)}</b>: ${esc(val(h.cells[d][b]))}`;
+  };
+  const grid = target.querySelector('.heat');
+  grid.addEventListener('mouseover', (e) => { const c = e.target.closest('.heat-cell'); if (c) show(c); });
+  grid.addEventListener('mouseleave', () => show(pinned));
+  grid.addEventListener('focusin', (e) => { const c = e.target.closest('.heat-cell'); if (c) show(c); });
+  grid.addEventListener('click', (e) => {
+    const c = e.target.closest('.heat-cell'); if (!c) return;
+    grid.querySelectorAll('.heat-cell.on').forEach((x) => x.classList.remove('on'));
+    if (pinned === c) { pinned = null; show(null); return; }
+    pinned = c; c.classList.add('on'); show(c);
+  });
+}
+
 // ---- Stats --------------------------------------------------------------
 async function renderStats(el, acc) {
   const skills = Object.entries(acc.latest.s).filter(([k]) => k !== 'overall');
@@ -320,7 +433,7 @@ async function renderStats(el, acc) {
       const next = xpToNext(xp ?? 0, { virtual: v });
       const pct = Math.round(levelProgress(xp ?? 0, { virtual: v }) * 100);
       return `<div class="skill card ${lvl >= 99 ? 'maxed' : ''}">
-        <div class="skill-top"><span class="icon">${icon(k)}</span><span class="name">${esc(displayName(k, acc.names))}</span><span class="lvl">${lvl ?? '–'}</span></div>
+        <div class="skill-top"><span class="icon">${icon(k)}</span><span class="name">${wikiLink(k, acc.names)}</span><span class="lvl">${lvl ?? '–'}</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="skill-meta"><span title="${fmt(xp)} XP">${short(xp)} xp</span><span>${next == null ? 'Max' : short(next) + ' to go'}</span></div>
         <div class="skill-ranks">
@@ -365,7 +478,7 @@ async function renderBosses(el, acc) {
     else rows.sort((a, b) => (a[1][0] ?? Infinity) - (b[1][0] ?? Infinity));
     el.querySelector('#boss-table').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th>Boss</th><th class="num">Kills</th><th class="num">This week</th><th class="num">${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'}</th><th class="num">Change (7d)</th></tr></thead><tbody>${rows.map(([k, [rank, kc]]) => {
       const w = week?.activities[k];
-      return `<tr><td>${icon(k)} ${esc(displayName(k, acc.names))}</td><td class="num"><b>${fmt(kc)}</b></td><td class="num ${trendClass(w?.score)}">${w ? signed(w.score) : '–'}</td><td class="num muted">${rank ? '#' + fmt(rank) : 'Unranked'}</td><td class="num">${rankChange(w?.rank)}</td></tr>`;
+      return `<tr><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td class="num"><b>${fmt(kc)}</b></td><td class="num ${trendClass(w?.score)}">${w ? signed(w.score) : '–'}</td><td class="num muted">${rank ? '#' + fmt(rank) : 'Unranked'}</td><td class="num">${rankChange(w?.rank)}</td></tr>`;
     }).join('')}</tbody></table>` : '<p class="muted">No boss kills on the Hiscores yet. Bosses show once an account has 5 kills.</p>';
   };
   el.innerHTML = header(acc) + `<section class="card"><div class="card-head"><h2>Boss kill counts</h2>${segmented('bsort', [['kc', 'Most kills'], ['week', 'This week'], ['rank', 'Best rank']], prefs.bossSort)}</div><div id="boss-table"></div></section>`;
@@ -379,7 +492,7 @@ async function renderClues(el, acc) {
   const tiers = CLUE_ORDER.map((t) => [t, acc.latest.a[`clue_scrolls_${t}`]]);
   el.innerHTML = header(acc) + `<section class="clue-grid">${tiers.map(([t, v]) => {
     const k = `clue_scrolls_${t}`;
-    return `<div class="card clue clue-${t}"><span class="clue-icon">${icon(k)}</span><span class="label">${t === 'all' ? 'All clues' : t[0].toUpperCase() + t.slice(1)}</span><b>${fmt(v?.[1] ?? 0)}</b>
+    return `<div class="card clue clue-${t}"><span class="clue-icon">${icon(k)}</span><span class="label">${wikiLink(k, acc.names, t === 'all' ? 'All clues' : t[0].toUpperCase() + t.slice(1))}</span><b>${fmt(v?.[1] ?? 0)}</b>
       <span class="muted small">${v?.[0] ? `${acc.rankShort === 'Rank' ? 'Rank' : acc.rankShort + ' rank'} #` + fmt(v[0]) : 'Unranked'}</span>
       ${periods ? `<div class="clue-gains"><span class="${trendClass(periods.day.activities[k]?.score)}">${signed(periods.day.activities[k]?.score ?? 0)} today</span><span class="${trendClass(periods.week.activities[k]?.score)}">${signed(periods.week.activities[k]?.score ?? 0)} week</span><span class="${trendClass(periods.month.activities[k]?.score)}">${signed(periods.month.activities[k]?.score ?? 0)} month</span></div>` : ''}
     </div>`;
