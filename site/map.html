@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1117">
+  <title>World map · OSRS Stat Tracker</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="map-page">
+  <header class="topbar">
+    <a class="brand" href="./#/dashboard">📈 <span>OSRS Stat Tracker</span></a>
+    <form id="place-form" class="search" role="search" autocomplete="off">
+      <select id="place" aria-label="Jump to a place">
+        <option value="">Jump to…</option>
+      </select>
+    </form>
+    <select id="floor" aria-label="Floor">
+      <option value="0">Ground floor</option>
+      <option value="1">1st floor</option>
+      <option value="2">2nd floor</option>
+      <option value="3">3rd floor</option>
+    </select>
+    <a class="icon-btn" href="./#/dashboard" title="Back to the tracker" aria-label="Back to the tracker">✕</a>
+  </header>
+  <main class="map-main">
+    <div id="map" aria-label="Map of Gielinor"></div>
+    <div class="map-coords small" id="coords" aria-live="off"></div>
+  </main>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/map.js"></script>
+</body>
+</html>

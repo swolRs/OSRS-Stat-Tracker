@@ -266,3 +266,23 @@ a.wiki:hover, a.wiki:focus-visible { color: var(--accent2); text-decoration: und
   .tiles.records { grid-template-columns: 1fr 1fr; }
   .record b { font-size: 1.15rem; }
 }
+
+/* World map page */
+.map-page { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.map-page .topbar { flex: 0 0 auto; }
+.map-page #place { width: 100%; }
+.map-main { flex: 1; position: relative; max-width: none; padding: 0; margin: 0; display: block; min-height: 0; }
+#map { position: absolute; inset: 0; background: #000; font-family: var(--font); }
+.osrs-tiles img, img.leaflet-tile { image-rendering: pixelated; }
+.map-coords { position: absolute; left: .6rem; bottom: .6rem; z-index: 500; background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text);
+  border: 1px solid var(--border); border-radius: calc(var(--radius) * .7); padding: .2rem .55rem; pointer-events: none; font-variant-numeric: tabular-nums; }
+#map .leaflet-control-zoom a { background: var(--surface); color: var(--text); border-color: var(--border); }
+#map .leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--muted); }
+#map .leaflet-control-attribution a { color: var(--accent2); }
+.map-link { white-space: nowrap; }
+@media (max-width: 640px) {
+  .map-page .search { order: 0; flex-basis: auto; flex: 1; }
+  .map-page .brand { display: none; }
+  .map-link span { display: none; }
+  .map-coords { bottom: auto; top: .6rem; left: auto; right: .6rem; }
+}

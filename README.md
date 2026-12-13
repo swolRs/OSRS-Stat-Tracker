@@ -14,6 +14,7 @@ Everything runs on GitHub. There's no server to look after.
 - **Bosses, Clues, Collection log:** counts, ranks and increases.
 - **Pets:** tick the pets you have. Shows kill count at each pet's source and how likely you'd have it by now.
 - **Watchlist and Saved:** tracked accounts, plus every player you've searched for (saved in your browser).
+- **World map:** the 🗺️ button at the top opens a full-screen, zoomable map of Gielinor with floors, quick jumps to towns and in-game coordinates. Tiles come from the RuneScape Wiki maps project.
 - **Wiki links:** every skill, boss, raid, clue tier and activity name opens its OSRS Wiki page.
 - **Theme:** nine built-in skins, every colour editable, fonts, text size, roundness, spacing, card style, shadows. Save your own skins and share them as a code.
 
