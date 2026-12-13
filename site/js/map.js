@@ -21,7 +21,8 @@ const PLACES = [
 initTheme();
 
 // Where to start: #x,y,zoom,floor in the address, so a view can be shared.
-const [hx, hy, hz, hp] = location.hash.slice(1).split(',').map(Number);
+const m = /^#(-?\d+),(-?\d+)(?:,(-?[\d.]+))?(?:,(\d))?$/.exec(location.hash);
+const [hx, hy, hz, hp] = m ? [+m[1], +m[2], m[3] == null ? NaN : +m[3], m[4] == null ? NaN : +m[4]] : [NaN, NaN, NaN, NaN];
 let floor = Number.isFinite(hp) && hp >= 0 && hp <= 3 ? hp : 0;
 
 const map = L.map('map', {

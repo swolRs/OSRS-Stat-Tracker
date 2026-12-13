@@ -1,6 +1,6 @@
 // Service worker: lets the app install on phones and open offline.
 // Network first (stats change often), cached copy when offline.
-const CACHE = 'ost-v2';
+const CACHE = 'ost-v3';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/data.js', './js/format.js', './js/chart.js', './js/theme.js', './js/theme-page.js', './js/pets.js',
@@ -20,8 +20,13 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // wiki images, Wise Old Man: straight to network
+  // Always ask the server whether a file changed (cheap with ETags), so a
+  // phone never keeps running an old stylesheet or script after an update.
+  const fresh = e.request.mode === 'navigate'
+    ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+    : fetch(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request)
+    fresh
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
