@@ -1,6 +1,7 @@
 import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { computeRecords } from '../lib/records.js';
+import { renderGe } from './ge.js';
 import { playHeatmap, MAX_GAP_HOURS } from '../lib/heatmap.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
 import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
@@ -52,6 +53,7 @@ const PAGES = {
   pets: { label: 'Pets', render: renderPets },
 };
 const GLOBAL_PAGES = {
+  ge: { label: '📊 GE', render: (el) => renderGe(el) },
   watchlist: { label: 'Watchlist', render: renderWatchlist },
   saved: { label: 'Saved', render: renderSaved },
   theme: { label: 'Theme', render: (el) => renderTheme(el) },
