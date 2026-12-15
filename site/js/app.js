@@ -2,9 +2,13 @@ import { slug } from '../lib/hiscores.js';
 import { gainsForPeriod, dailySeries, topRankedSkills, periodStart, baselineAt, gainsBetween } from '../lib/gains.js';
 import { computeRecords } from '../lib/records.js';
 import { renderGe } from './ge.js';
+import { findMilestones } from '../lib/milestones.js';
+import { progress as goalProgress, suggestGoals, targetOf } from '../lib/goals.js';
+import { bossLuck, clogCounts, luckLabel } from '../lib/luck.js';
+import { XP_TABLE } from '../lib/xp.js';
 import { playHeatmap, MAX_GAP_HOURS } from '../lib/heatmap.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
-import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
+import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, loadWom, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
 import { fmt, short, signed, trendClass, rankChange, displayName, wikiLink, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
@@ -45,9 +49,12 @@ const PAGES = {
   dashboard: { label: 'Dashboard', render: renderDashboard },
   gains: { label: 'Gains', render: renderGains },
   records: { label: 'Records', render: renderRecords },
+  goals: { label: 'Goals', render: renderGoals },
+  milestones: { label: 'Milestones', render: renderMilestones },
   stats: { label: 'Stats', render: renderStats },
   ranks: { label: 'Top ranks', render: renderRanks },
   bosses: { label: 'Bosses', render: renderBosses },
+  luck: { label: 'Dry calc', render: renderLuck },
   clues: { label: 'Clues', render: renderClues },
   collection: { label: 'Collection log', render: renderCollection },
   pets: { label: 'Pets', render: renderPets },
@@ -200,6 +207,9 @@ async function renderDashboard(el, acc) {
       <section class="card"><div class="card-head"><h2>Top ranked skills</h2>${topNSelect()}</div><div id="topranks"></div></section>
       <section class="card"><div class="card-head"><h2>Boss kills this week</h2><a href="${link('bosses', acc.name)}" class="small">All bosses →</a></div><div id="bossweek"></div></section>
       <section class="card"><div class="card-head"><h2>Clues & collection log</h2></div><div id="cluecl"></div></section>
+      <section class="card"><div class="card-head"><h2>Latest milestones</h2><a href="${link('milestones', acc.name)}" class="small">All →</a></div><div id="dash-ms"></div></section>
+      <section class="card"><div class="card-head"><h2>Goals</h2><a href="${link('goals', acc.name)}" class="small">Edit →</a></div><div id="dash-goals"></div></section>
+      <section class="card"><div class="card-head"><h2>Efficiency</h2><span class="small muted">from Wise Old Man</span></div><div id="dash-eff"></div></section>
     </div>`;
 
   if (acc.tracked) {
@@ -237,6 +247,16 @@ async function renderDashboard(el, acc) {
     <div><span class="label">Clues completed</span><b>${fmt(clues?.[1])}</b>${acc.tracked ? `<span class="${trendClass(wa.clue_scrolls_all?.score)} small">${signed(wa.clue_scrolls_all?.score)} this week</span>` : ''}</div>
     <div><span class="label">Collections logged</span><b>${fmt(cl?.[1])}</b>${acc.tracked ? `<span class="${trendClass(wa.collections_logged?.score)} small">${signed(wa.collections_logged?.score)} this week</span>` : ''}</div>
   </div><p class="small"><a href="${link('clues', acc.name)}">Clue details →</a> · <a href="${link('collection', acc.name)}">Collection log →</a></p>`;
+
+  loadClog(acc.name).then((log) => {
+    const box = el.querySelector('#dash-ms'); if (!box) return;
+    const ms = acc.tracked ? milestonesFor(acc, log) : [];
+    box.innerHTML = ms.length ? milestoneList(ms.slice(0, 6), acc) : `<p class="muted">${acc.tracked ? 'No milestones yet. They show up as you level, hit kill counts and log items.' : 'Milestones show up once this account is tracked.'}</p>`;
+  });
+  const gbox = el.querySelector('#dash-goals');
+  const goals = loadGoals(acc).slice(0, 3);
+  gbox.innerHTML = goals.length && acc.tracked ? goals.map((g) => goalRow(g, acc, true)).join('') : `<p class="muted">No goals yet. <a href="${link('goals', acc.name)}">Set one →</a></p>`;
+  loadWom(acc.name).then((w) => { const b = el.querySelector('#dash-eff'); if (b) b.innerHTML = efficiencySummary(w); });
 }
 
 function topNSelect() {
@@ -422,6 +442,212 @@ function heatmapGrid(target, h, metric) {
   });
 }
 
+// ---- Milestones ---------------------------------------------------------
+const isBossKey = (k) => categoryOf(k) === 'boss';
+function milestonesFor(acc, log) {
+  return findMilestones(acc.snapshots, { name: (k) => displayName(k, acc.names), isBoss: isBossKey, clog: log });
+}
+const MS_ICON = { max: '🏆', level: '⬆️', xp: '✨', total: '📈', kc: '⚔️', clue: '📜', clog: '📖', item: '🎁' };
+function milestoneList(ms, acc) {
+  return `<ul class="ms-list">${ms.map((m) => {
+    const ic = m.kind === 'item' ? `<img class="ms-img" src="${wikiImg(m.item)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🎁'))">`
+      : (m.key && m.key !== 'overall' && m.kind !== 'clog' && m.kind !== 'clue' ? icon(m.key) : MS_ICON[m.kind] || '•');
+    const when = new Date(m.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' });
+    return `<li class="${m.big ? 'big' : ''}"><span class="ms-ic">${ic}</span><span class="ms-text">${esc(m.text)}</span><span class="ms-when small muted">${when}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+async function renderMilestones(el, acc) {
+  if (!acc.tracked) { el.innerHTML = header(acc) + `<section class="card">${needsHistory(acc)}</section>`; return; }
+  const log = await loadClog(acc.name);
+  const all = milestonesFor(acc, log);
+  const groups = [['all', 'All'], ['big', 'Big'], ['skills', 'Skills'], ['bosses', 'Bosses'], ['clog', 'Log']];
+  const inGroup = { all: () => true, big: (m) => m.big, skills: (m) => ['max', 'level', 'xp', 'total'].includes(m.kind), bosses: (m) => m.kind === 'kc', clog: (m) => m.kind === 'item' || m.kind === 'clog' || m.kind === 'clue' };
+  let group = 'all';
+  el.innerHTML = header(acc) + `
+    <section class="card">
+      <div class="card-head"><h2>Milestones</h2><span class="small muted">${fmt(all.length)} so far</span></div>
+      <div class="toolbar">${segmented('msg', groups, group)}</div>
+      <div id="ms-body"></div>
+      <p class="small muted">Worked out from saved updates: level-ups, 99s, XP marks, total level every 100, boss kill counts (10, 25, 50, 100 …), clue and collection log counts${log?.items ? ', and collection log items with their unlock date' : ''}. Where updates are far apart, several levels show as one step.</p>
+    </section>`;
+  const draw = () => {
+    const ms = all.filter(inGroup[group]);
+    el.querySelector('#ms-body').innerHTML = ms.length ? milestoneList(ms.slice(0, 300), acc) : '<p class="muted">Nothing here yet.</p>';
+  };
+  onSeg(el, 'msg', (v) => { group = v; el.querySelectorAll('[data-seg="msg"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
+  draw();
+}
+
+// ---- Goals --------------------------------------------------------------
+// Saved on this device, per account.
+function loadGoals(acc) {
+  try { return JSON.parse(localStorage.getItem('ost.goals') || '{}')[acc.name.toLowerCase()] || []; } catch { return []; }
+}
+function saveGoals(acc, goals) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem('ost.goals') || '{}'); } catch { /* reset */ }
+  all[acc.name.toLowerCase()] = goals;
+  localStorage.setItem('ost.goals', JSON.stringify(all));
+}
+function goalLabel(g, acc) {
+  const n = displayName(g.key, acc.names);
+  if (g.type === 'level') return `Level ${g.target} ${n}`;
+  if (g.type === 'xp') return `${short(g.target)} ${n} XP`;
+  if (g.type === 'kc') return `${fmt(g.target)} ${n} kills`;
+  if (g.key === 'collections_logged') return `${fmt(g.target)} collection log slots`;
+  return `${fmt(g.target)} ${n}`;
+}
+function goalRow(g, acc, compact = false) {
+  const p = goalProgress(g, acc.snapshots);
+  const unit = g.type === 'level' || g.type === 'xp' ? ' XP' : '';
+  const pct = p.pct == null ? 0 : Math.round(p.pct * 100);
+  const eta = p.done ? '<span class="up">Done! 🎉</span>'
+    : p.eta ? `about ${p.daysLeft < 1 ? 'a day' : fmt(Math.ceil(p.daysLeft)) + ' days'} at your recent pace · ${p.eta.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+    : 'no recent progress to estimate from';
+  return `<div class="goal ${p.done ? 'done' : ''}" data-id="${esc(g.id || '')}">
+    <div class="goal-top">${icon(g.key)} <b>${esc(goalLabel(g, acc))}</b><span class="num small">${pct}%</span>
+      ${compact ? '' : `<button class="icon-btn goal-del" data-id="${esc(g.id)}" title="Remove goal" aria-label="Remove goal">✕</button>`}</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="small muted">${p.cur == null ? 'No data' : `${fmt(p.done ? p.target : p.cur)} / ${fmt(p.target)}${unit}${p.done ? '' : ` · ${fmt(p.left)}${unit} to go`}`}${p.level && g.type === 'level' && !p.done ? ` · level ${p.level} now` : ''}</div>
+    ${compact ? '' : `<div class="small">${eta}</div>`}
+  </div>`;
+}
+
+async function renderGoals(el, acc) {
+  if (!acc.tracked) { el.innerHTML = header(acc) + `<section class="card">${needsHistory(acc)}</section>`; return; }
+  const skills = Object.keys(acc.latest.s).filter((k) => k !== 'overall');
+  const bosses = Object.keys(acc.latest.a).filter(isBossKey).sort((a, b) => displayName(a, acc.names).localeCompare(displayName(b, acc.names)));
+  const others = ['clue_scrolls_all', 'collections_logged'].filter((k) => k in acc.latest.a);
+  const keysFor = { level: skills, xp: skills, kc: bosses, score: others };
+  const opt = (k) => `<option value="${k}">${esc(displayName(k, acc.names))}</option>`;
+
+  el.innerHTML = header(acc) + `
+    <section class="card">
+      <div class="card-head"><h2>Goals</h2><span class="small muted">saved on this device</span></div>
+      <div id="goal-list"></div>
+    </section>
+    <section class="card">
+      <h2>Add a goal</h2>
+      <form id="goal-form" class="goal-form">
+        <select id="g-type" aria-label="Goal type"><option value="level">Skill level</option><option value="xp">Skill XP</option><option value="kc">Boss kills</option>${others.length ? '<option value="score">Clues / collection log</option>' : ''}</select>
+        <select id="g-key" aria-label="Skill, boss or activity"></select>
+        <input id="g-target" type="number" min="1" inputmode="numeric" placeholder="Target" aria-label="Target" required>
+        <button class="btn" type="submit">Add goal</button>
+      </form>
+      <div id="g-suggest" class="g-suggest"></div>
+      <p class="small muted">Finish dates use your average progress over the last 14 days of saved updates.</p>
+    </section>`;
+
+  let goals = loadGoals(acc);
+  const list = el.querySelector('#goal-list');
+  const draw = () => {
+    list.innerHTML = goals.length ? goals.map((g) => goalRow(g, acc)).join('') : '<p class="muted">No goals yet. Add one below, or tap a suggestion.</p>';
+  };
+  const add = (g) => {
+    const start = g.type === 'level' || g.type === 'xp' ? acc.latest.s[g.key]?.[2] : Math.max(0, acc.latest.a[g.key]?.[1] ?? 0);
+    goals = [...goals, { ...g, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), created: new Date().toISOString(), start }];
+    saveGoals(acc, goals); draw(); drawSuggest();
+  };
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('.goal-del'); if (!b) return;
+    goals = goals.filter((g) => g.id !== b.dataset.id); saveGoals(acc, goals); draw(); drawSuggest();
+  });
+
+  const type = el.querySelector('#g-type'); const key = el.querySelector('#g-key'); const target = el.querySelector('#g-target');
+  const fillKeys = () => {
+    key.innerHTML = keysFor[type.value].map(opt).join('');
+    target.placeholder = { level: 'Level, e.g. 99', xp: 'XP, e.g. 50000000', kc: 'Kill count', score: 'Count' }[type.value];
+    target.max = type.value === 'level' ? 126 : '';
+  };
+  type.addEventListener('change', fillKeys); fillKeys();
+  el.querySelector('#goal-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = Math.floor(+target.value);
+    if (!t || t < 1) return;
+    add({ type: type.value, key: key.value, target: type.value === 'level' ? Math.min(t, 126) : t });
+    target.value = '';
+  });
+
+  const sbox = el.querySelector('#g-suggest');
+  const drawSuggest = () => {
+    const have = new Set(goals.map((g) => `${g.type}:${g.key}:${g.target}`));
+    const sug = suggestGoals(acc.latest, { isBoss: isBossKey }).filter((g) => !have.has(`${g.type}:${g.key}:${g.target}`));
+    sbox.innerHTML = sug.length ? `<span class="small muted">Suggestions:</span> ${sug.map((g, i) => `<button type="button" class="chip" data-i="${i}">${icon(g.key)} ${esc(goalLabel(g, acc))}</button>`).join('')}` : '';
+    sbox.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => add(sug[+b.dataset.i])));
+  };
+  draw(); drawSuggest();
+}
+
+// ---- Dry calculator -----------------------------------------------------
+const oneIn = (n) => `1/${fmt(n)}`;
+const pctOf = (x) => (x == null ? '–' : x >= 0.995 ? '>99%' : x < 0.005 ? '<1%' : Math.round(x * 100) + '%');
+
+async function renderLuck(el, acc) {
+  const log = await loadClog(acc.name);
+  const counts = log?.items ? clogCounts(log) : null;
+  const luck = bossLuck((k) => { const v = acc.latest.a[k]?.[1]; return v == null || v < 0 ? null : v; }, counts);
+  const withRatio = luck.filter((b) => b.ratio != null && b.expected >= 0.3);
+  const got = withRatio.reduce((s, b) => s + b.got, 0);
+  const exp = withRatio.reduce((s, b) => s + b.expected, 0);
+  const overall = exp ? got / exp : null;
+
+  el.innerHTML = header(acc) + `
+    ${counts ? `<section class="tiles">
+      <div class="tile card"><span class="label">Overall luck</span><b class="${overall >= 1 ? 'up' : 'down'}">${overall == null ? '–' : luckLabel(overall)}</b><span class="small muted">${fmt(got)} uniques vs ${exp.toFixed(1)} expected</span></div>
+      <div class="tile card"><span class="label">Luckiest boss</span><b>${withRatio.length ? esc(displayName([...withRatio].sort((a, b) => b.ratio - a.ratio)[0].boss, acc.names)) : '–'}</b></div>
+      <div class="tile card"><span class="label">Driest boss</span><b>${withRatio.length ? esc(displayName([...withRatio].sort((a, b) => a.ratio - b.ratio)[0].boss, acc.names)) : '–'}</b></div>
+    </section>` : ''}
+    <section class="card">
+      <div class="card-head"><h2>Dry calculator</h2><span class="small muted">${fmt(luck.length)} bosses with drop rates</span></div>
+      ${counts ? '' : `<p class="muted">No collection log synced for ${esc(acc.name)}, so this shows the odds for your kill counts without what you've actually got. Sync it with the Temple OSRS RuneLite plugin to see your luck.</p>`}
+      <div id="luck-body"></div>
+      <p class="small muted">Rates are the OSRS Wiki's per-kill rates for each unique and pet (check any boss on its wiki page). <b>By now</b> is the chance of having had at least one by your kill count. <b>This dry</b> is the chance of still having none. Kill counts are from the Hiscores, which only list a boss after a few kills. Items that also drop from other bosses, or drop in stacks, are shown but left out of the luck score. Raids, Barrows, Wintertodt, Tempoross, Moons and the newest bosses aren't included yet.</p>
+    </section>`;
+
+  const body = el.querySelector('#luck-body');
+  if (!luck.length) { body.innerHTML = '<p class="muted">No kills yet at a boss with drop rates here.</p>'; return; }
+  body.innerHTML = luck.map((b) => {
+    const label = b.expected >= 0.3 ? luckLabel(b.ratio) : null;
+    const rows = b.items.map((it) => {
+      const status = it.have == null ? '<span class="muted">–</span>' : it.have > 0 ? `<span class="up">✓${it.have > 1 ? ' ×' + fmt(it.have) : ''}</span>` : '<span class="down">Missing</span>';
+      const note = it.shared ? '<span class="muted">also drops elsewhere</span>' : it.stacks && it.have > 0 ? '<span class="muted">drops in stacks</span>'
+        : it.have === 0 ? `<span class="${it.dry < 0.25 ? 'down' : 'muted'}">${pctOf(it.dry)} this dry</span>` : it.have > 0 ? `<span class="muted">${it.expected.toFixed(2)} expected</span>` : '';
+      return `<tr><td><img class="luck-img" src="${wikiImg(it.name)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"> ${esc(it.name)}</td><td class="num">${oneIn(it.n)}</td><td class="num">${pctOf(it.chance)}</td><td class="num">${status}</td><td class="num small">${note}</td></tr>`;
+    }).join('');
+    return `<details class="luck-boss">
+      <summary>${icon(b.boss)} <b>${b.also ? wikiLink('the_gauntlet', acc.names, 'The Gauntlet (both)') : wikiLink(b.boss, acc.names)}</b><span class="muted small">${b.kcs ? `${fmt(b.kcs[0])} corrupted + ${fmt(b.kcs[1])} normal` : fmt(b.kc) + ' kc'}</span>
+        ${label ? `<span class="luck-tag ${b.ratio >= 1.1 ? 'up' : b.ratio > 0.9 ? 'flat' : 'down'}">${label}</span><span class="small muted">${fmt(b.got)} / ${b.expected.toFixed(1)} expected</span>` : `<span class="small muted">${b.got != null && b.expected < 0.3 ? 'too few kills to judge' : b.expected.toFixed(1) + ' uniques expected'}</span>`}</summary>
+      <div class="ge-scroll"><table class="tbl"><thead><tr><th>Item</th><th class="num">Rate</th><th class="num">By now</th><th class="num">Have</th><th class="num"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    </details>`;
+  }).join('');
+}
+
+// ---- Efficiency ---------------------------------------------------------
+const hrs = (h) => (h == null ? '–' : fmt(Math.round(h)) + 'h');
+function efficiencySummary(w) {
+  if (!w || w.ehp == null) return '<p class="muted">Efficiency appears after the next update, once Wise Old Man has the account.</p>';
+  return `<div class="mini-stats">
+    <div><span class="label">EHP</span><b>${fmt(Math.round(w.ehp))}</b><span class="small muted">efficient hours played${w.ehpRank ? ` · #${fmt(w.ehpRank)}` : ''}</span></div>
+    <div><span class="label">EHB</span><b>${fmt(Math.round(w.ehb ?? 0))}</b><span class="small muted">efficient hours bossed${w.ehbRank ? ` · #${fmt(w.ehbRank)}` : ''}</span></div>
+    <div><span class="label">Time to max</span><b>${w.ttm ? hrs(w.ttm) : w.ttm === 0 ? 'Maxed' : '–'}</b><span class="small muted">at max efficiency</span></div>
+    <div><span class="label">Time to 200M all</span><b>${hrs(w.tt200m)}</b><span class="small muted">at max efficiency</span></div>
+  </div>`;
+}
+function efficiencyBreakdown(w, acc) {
+  if (!w || w.ehp == null) return efficiencySummary(w);
+  const bars = (obj, unit) => {
+    const rows = Object.entries(obj || {}).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const max = rows[0]?.[1] || 1;
+    return rows.length ? `<table class="tbl"><tbody>${rows.map(([k, v]) => `<tr><td>${icon(k)} ${wikiLink(k, acc.names)}</td><td style="width:45%"><div class="bar"><i style="width:${(v / max) * 100}%"></i></div></td><td class="num">${v.toFixed(1)}${unit}</td></tr>`).join('')}</tbody></table>` : '<p class="muted small">None yet.</p>';
+  };
+  const hist = (w.history || []).map((h) => ({ t: Date.parse(h.t), v: h.ehp }));
+  return efficiencySummary(w) + `
+    <div class="grid-2 eff-grid"><div><h3>Most EHP by skill</h3>${bars(w.skills, 'h')}</div><div><h3>Most EHB by boss</h3>${bars(w.bosses, 'h')}</div></div>
+    ${hist.length > 1 ? '<h3>EHP over time</h3><div id="ehp-line"></div>' : ''}
+    <p class="small muted">EHP and EHB are Wise Old Man's estimates of hours spent at the fastest known rates. Updated with each stats update${w.updatedAt ? `; WOM last saw this account ${new Date(w.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : ''}.</p>`;
+}
+
 // ---- Stats --------------------------------------------------------------
 async function renderStats(el, acc) {
   const skills = Object.entries(acc.latest.s).filter(([k]) => k !== 'overall');
@@ -446,9 +672,16 @@ async function renderStats(el, acc) {
     }).join('');
     el.querySelector('#total-level').textContent = fmt(total);
   };
-  el.innerHTML = header(acc) + `<div class="toolbar"><label class="switch"><input type="checkbox" id="virt" ${prefs.virtual ? 'checked' : ''}><span></span> Virtual levels</label><span class="muted">Total level: <b id="total-level"></b></span>${acc.tracked ? '<span class="muted small">Arrows show rank change today</span>' : ''}</div><div id="stat-grid" class="skill-grid"></div>`;
+  el.innerHTML = header(acc) + `<div class="toolbar"><label class="switch"><input type="checkbox" id="virt" ${prefs.virtual ? 'checked' : ''}><span></span> Virtual levels</label><span class="muted">Total level: <b id="total-level"></b></span>${acc.tracked ? '<span class="muted small">Arrows show rank change today</span>' : ''}</div><div id="stat-grid" class="skill-grid"></div>
+    <section class="card" id="eff-card"><div class="card-head"><h2>Efficiency</h2><span class="small muted">from Wise Old Man</span></div><div id="eff-body"><p class="muted small">Loading…</p></div></section>`;
   el.querySelector('#virt').addEventListener('change', (e) => { prefs.virtual = e.target.checked; savePrefs(); draw(); });
   draw();
+  const w = await loadWom(acc.name);
+  const box = el.querySelector('#eff-body');
+  if (!box) return;
+  box.innerHTML = efficiencyBreakdown(w, acc);
+  const line = el.querySelector('#ehp-line');
+  if (line) lineChart(line, (w.history || []).map((h) => ({ t: Date.parse(h.t), v: Math.round(h.ehp * 10) / 10 })), { label: 'EHP over time' });
 }
 
 // ---- Top ranks ----------------------------------------------------------
@@ -577,7 +810,28 @@ async function renderCollection(el, acc) {
     }).join('') || '<p class="muted">No matches.</p>';
   };
 
-  body.innerHTML = `
+  const groupStats = CLOG_GROUPS.map(([gk, label]) => {
+    const ks = keys.filter((k) => groupOf[k] === gk);
+    const items = ks.flatMap((k) => log.items[k]);
+    const got = items.filter((i) => i.count > 0).length;
+    return { gk, label, got, all: items.length, done: ks.filter((k) => log.items[k].every((i) => i.count > 0)).length, cats: ks.length };
+  });
+  // Some items sit in more than one category; count each once for the total.
+  const uniq = new Map();
+  for (const k of keys) for (const i of log.items[k]) uniq.set(i.id ?? i.name, (uniq.get(i.id ?? i.name) || 0) || i.count > 0 ? 1 : 0);
+  const totalGot = [...uniq.values()].filter(Boolean).length;
+  const totalAll = uniq.size;
+  const closest = keys.map((k) => ({ k, items: log.items[k], miss: log.items[k].filter((i) => !(i.count > 0)) }))
+    .filter((c) => c.miss.length > 0 && c.miss.length < c.items.length)
+    .sort((a, b) => a.miss.length - b.miss.length || b.items.length - a.items.length).slice(0, 8);
+  const overviewHtml = `<section class="card">
+      <div class="card-head"><h2>Completion</h2><span class="small muted">${fmt(totalGot)} / ${fmt(totalAll)} items · ${totalAll ? Math.round((totalGot / totalAll) * 100) : 0}%</span></div>
+      <div class="clog-groups">${groupStats.filter((g) => g.all).map((g) => `<button type="button" class="clog-group" data-g="${g.gk}"><span class="label">${g.label}</span><b>${Math.round((g.got / g.all) * 100)}%</b><div class="bar"><i style="width:${(g.got / g.all) * 100}%"></i></div><span class="small muted">${fmt(g.got)} / ${fmt(g.all)} · ${g.done} of ${g.cats} done</span></button>`).join('')}</div>
+    </section>
+    ${closest.length ? `<section class="card"><div class="card-head"><h2>Closest to complete</h2><a class="small" href="${link('luck', acc.name)}">Dry calculator →</a></div>
+      <div class="clog-close">${closest.map((c) => `<div class="close-cat"><div class="close-head"><b>${esc(clogTitle(c.k))}</b><span class="small muted">${c.miss.length} missing</span></div><div class="clog-items">${c.miss.slice(0, 8).map(itemHtml).join('')}</div></div>`).join('')}</div></section>` : ''}`;
+
+  body.innerHTML = overviewHtml + `
     ${distinctDates > 1 ? `<section class="card"><div class="card-head"><h2>Newest items</h2></div><div class="clog-recent">${recent.slice(0, 12).map((i) => `<div class="recent-item">${itemHtml(i)}<div><b>${esc(i.name)}</b><span class="muted small">${esc(clogTitle(i.cat))} · ${new Date(i.date * 1000).toLocaleDateString()}</span></div></div>`).join('')}</div></section>` : ''}
     <section class="card">
       <div class="card-head"><h2>Full collection log</h2><span class="muted small">Synced through TempleOSRS · ${log.last_changed ? 'last change ' + new Date(log.last_changed * 1000).toLocaleString() : ''}</span></div>
@@ -586,6 +840,11 @@ async function renderCollection(el, acc) {
         <label class="switch"><input type="checkbox" id="clog-missing" ${showMissing ? 'checked' : ''}><span></span> Show missing</label></div>
     </section>
     <div id="clog-cats" class="clog-grid"></div>`;
+  body.querySelectorAll('.clog-group').forEach((b) => b.addEventListener('click', () => {
+    group = b.dataset.g; sessionStorage.setItem('ost.clogGroup', group);
+    body.querySelectorAll('[data-seg="cgroup"] button').forEach((x) => x.classList.toggle('on', x.dataset.v === group));
+    draw(); body.querySelector('#clog-cats').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
   onSeg(body, 'cgroup', (v) => { group = v; sessionStorage.setItem('ost.clogGroup', v); body.querySelectorAll('[data-seg="cgroup"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
   body.querySelector('#clog-search').addEventListener('input', (e) => { query = e.target.value.trim(); draw(); });
   body.querySelector('#clog-missing').addEventListener('change', (e) => { showMissing = e.target.checked; localStorage.setItem('ost.clogMissing', showMissing ? 'on' : 'off'); draw(); });

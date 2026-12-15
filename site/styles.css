@@ -373,3 +373,62 @@ a.wiki:hover, a.wiki:focus-visible { color: var(--accent2); text-decoration: und
   .ge-index { grid-template-columns: 1fr 1fr; }
   .ge-stat b { font-size: 1.1rem; }
 }
+
+/* Milestones */
+.ms-list { list-style: none; margin: 0; padding: 0; }
+.ms-list li { display: grid; grid-template-columns: 1.8rem 1fr auto; align-items: center; gap: .6rem; padding: .45rem 0; border-top: 1px solid var(--border); }
+.ms-list li:first-child { border-top: 0; }
+.ms-list li.big .ms-text { font-weight: 700; color: var(--accent2); }
+.ms-ic { display: grid; place-items: center; font-size: 1.05rem; }
+.ms-ic img, .ms-img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+.ms-when { white-space: nowrap; }
+
+/* Goals */
+.goal { padding: .7rem 0; border-top: 1px solid var(--border); }
+.goal:first-child { border-top: 0; padding-top: .2rem; }
+.goal-top { display: flex; align-items: center; gap: .45rem; }
+.goal-top b { flex: 1; min-width: 0; }
+.goal-top .icon-btn { padding: .15rem .45rem; font-size: .8rem; }
+.goal .bar { margin: .35rem 0; height: 8px; }
+.goal.done .bar i { background: var(--up); }
+.goal-form { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: .5rem; margin: .5rem 0 .75rem; }
+.goal-form select, .goal-form input { width: 100%; min-width: 0; }
+.goal-form input { font: inherit; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); color: var(--text); }
+.g-suggest { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 999px; padding: .25rem .65rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip img { width: 16px; height: 16px; }
+
+/* Dry calculator */
+.luck-boss { border-top: 1px solid var(--border); }
+.luck-boss:first-child { border-top: 0; }
+.luck-boss summary { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .6rem; padding: .6rem 0; cursor: pointer; list-style: none; }
+.luck-boss summary::-webkit-details-marker { display: none; }
+.luck-boss summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.luck-boss[open] summary::before { transform: rotate(90deg); }
+.luck-boss table { margin-bottom: .75rem; }
+.luck-tag { font-size: .78rem; font-weight: 700; padding: .05rem .5rem; border-radius: 999px; background: var(--surface2); }
+.luck-tag.up { color: var(--up); background: color-mix(in srgb, var(--up) 16%, transparent); }
+.luck-tag.down { color: var(--down); background: color-mix(in srgb, var(--down) 16%, transparent); }
+.luck-img { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; margin-right: .3rem; image-rendering: pixelated; }
+
+/* Efficiency */
+.eff-grid h3, #eff-card h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1rem 0 .4rem; }
+#eff-card .mini-stats, #dash-eff .mini-stats { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+
+/* Collection log overview */
+.clog-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.clog-group { display: flex; flex-direction: column; gap: .15rem; text-align: left; padding: .65rem .75rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font: inherit; cursor: pointer; }
+.clog-group:hover { border-color: var(--accent); }
+.clog-group b { font-size: 1.3rem; }
+.clog-close { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: .75rem; }
+.close-cat { padding: .55rem .65rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.close-head { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
+
+@media (max-width: 640px) {
+  .goal-form { grid-template-columns: 1fr 1fr; }
+  .goal-form button { grid-column: span 2; }
+  .goal-form input { grid-column: span 2; }
+  .ms-list li { grid-template-columns: 1.6rem 1fr; }
+  .ms-when { grid-column: 2; margin-top: -.3rem; }
+}

@@ -80,7 +80,7 @@ export function dailyGainsChart(el, series, { names = {}, height = 280, maxSkill
   svg += '</svg>';
 
   const legend = stackKeys.map((k, si) => `<span class="legend-item"><i class="swatch s${si}"></i>${k === '_other' ? 'Other skills' : esc(displayName(k, names))}</span>`).join('')
-    + (ranks.length > 1 ? '<span class="legend-item"><i class="swatch rank"></i>${esc(rankLabel)}</span>' : '');
+    + (ranks.length > 1 ? `<span class="legend-item"><i class="swatch rank"></i>${esc(rankLabel)}</span>` : '');
 
   el.innerHTML = `<div class="chart-wrap">${svg}<div class="tooltip" hidden></div></div><div class="legend">${legend}</div>`;
 

@@ -33,6 +33,14 @@ export async function loadClog(name) {
   return { fetched: json.fetched, ...(json.data?.data || json.data || {}) };
 }
 
+// Efficiency stats saved from Wise Old Man by the update, or null.
+export async function loadWom(name) {
+  try {
+    const res = await fetch(`data/wom/${slug(name)}.json?v=${Date.now()}`);
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
+
 // ---- Rank view -----------------------------------------------------------
 // For ironman-type accounts the account's own table (ironman, HCIM, UIM) is
 // the rank that matters, so we swap it in as the main rank everywhere and

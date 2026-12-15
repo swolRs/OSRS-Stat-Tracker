@@ -1,10 +1,10 @@
 // Service worker: lets the app install on phones and open offline.
 // Network first (stats change often), cached copy when offline.
-const CACHE = 'ost-v4';
+const CACHE = 'ost-v5';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/data.js', './js/format.js', './js/chart.js', './js/theme.js', './js/theme-page.js', './js/pets.js',
-  './lib/gains.js', './lib/hiscores.js', './lib/xp.js', './lib/records.js', './lib/ge.js', './js/ge.js', './lib/heatmap.js', './lib/wiki.js',
+  './lib/gains.js', './lib/hiscores.js', './lib/xp.js', './lib/records.js', './lib/milestones.js', './lib/goals.js', './lib/luck.js', './lib/droprates.js', './lib/ge.js', './js/ge.js', './lib/heatmap.js', './lib/wiki.js',
   './map.html', './js/map.js', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css',
   './icons/icon-192.png', './icons/icon-512.png',
 ];

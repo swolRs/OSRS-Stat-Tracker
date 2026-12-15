@@ -48,6 +48,10 @@ jobs:
         if: github.event_name != 'push'
         run: node scripts/fetch-clog.mjs
 
+      - name: Fetch efficiency (EHP/EHB) from Wise Old Man
+        if: github.event_name != 'push'
+        run: node scripts/fetch-wom.mjs
+
       - name: Commit new data
         if: github.event_name != 'push'
         run: |

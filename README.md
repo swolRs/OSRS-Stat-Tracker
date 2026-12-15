@@ -8,6 +8,10 @@ Everything runs on GitHub. There's no server to look after.
 
 - **Dashboard:** today's XP, rank change and levels; a daily gains chart (7, 30 or 90 days) with Overall rank on top; top gains; top ranked skills; boss kills this week; clues and collection log.
 - **Gains:** every skill, boss, clue tier and minigame for today, 7, 30 or 365 days. XP, levels, rank change, and ironman-table rank change.
+- **Goals:** set skill, XP, boss kill or collection log targets (saved on your device) with progress bars and a finish date from your recent pace.
+- **Milestones:** level-ups, 99s, XP marks, total level, boss kill counts, clue and collection log counts, and dated collection log items, found in your history.
+- **Dry calc:** for bosses with known drop rates, your chance of having each unique by your kill count and how dry or lucky you've been, using your collection log.
+- **Efficiency:** EHP, EHB, time to max and time to 200M all from Wise Old Man, saved with each update.
 - **Records:** best XP day, week and month, biggest rank gain and most boss kills in a day, best day for each skill, and XP streaks. Tap a date to open that day on Gains. Also a "When you play" heatmap of XP or boss kills by weekday and 2-hour block.
 - **Stats:** all skills with level, XP, rank and progress, with a virtual levels toggle (up to 126).
 - **Top ranks:** best-ranked skills (top 5, 10, 15 or all) and Overall rank over time.
