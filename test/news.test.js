@@ -41,11 +41,15 @@ test('plain strips wiki markup', () => {
 
 test('summariseWikitext pulls sections, intro and key bullet points', () => {
   const text = `{{Update|date=9 December 2026}}
+Today's game update is being delayed by ~30 minutes while we work to resolve a technical issue.
+
 This week we're bringing a batch of [[mobile]] changes for '''new players''', and fixes to [[Tutorial Island|TFA]].
 
 ==Mobile changes==
 * The [[minimap]] can now be resized on phones and tablets.
 * Short.
+* We have a brand new set of features coming, including:
+* 9:00 - Looking back on the year in the monthly video
 * New players now get a guided tour of the [[Settings]] menu on mobile.
 ==Bug fixes==
 * Fixed an issue where the [[Grand Exchange]] interface could overlap the chatbox.

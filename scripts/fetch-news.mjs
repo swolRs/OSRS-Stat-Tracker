@@ -66,12 +66,14 @@ export function plain(w = '') {
 export function summariseWikitext(text, { bullets = 6 } = {}) {
   const sections = [...text.matchAll(/^==\s*([^=].*?)\s*==\s*$/gm)].map((m) => plain(m[1]))
     .filter((h) => h && !/^(changes|references|gallery|trivia|update|poll|see also|developer.?s? note)/i.test(h));
-  const intro = text.split(/^==/m)[0].split(/\n\s*\n/).map(plain).find((p) => p.length > 40) || '';
+  const notice = /\b(delayed|being extended|downtime|servers? (will|are)|maintenance)\b/i;
+  const intro = text.split(/^==/m)[0].split(/\n\s*\n/).map(plain).find((p) => p.length > 40 && !notice.test(p)) || '';
   const points = [];
   for (const line of text.split('\n')) {
     if (!/^\*(?!\*)/.test(line)) continue;
     const p = plain(line.replace(/^\*+\s*/, ''));
-    if (p.length >= 25 && p.length <= 260 && !points.includes(p)) points.push(p);
+    const lead = /:$/.test(p) || /^\d{1,2}:\d{2}\b/.test(p); // "including:" or a video timestamp
+    if (!lead && p.length >= 25 && p.length <= 260 && !points.includes(p)) points.push(p);
     if (points.length >= bullets) break;
   }
   return { sections: sections.slice(0, 10), intro: intro.length > 400 ? intro.slice(0, 397).replace(/\s+\S*$/, '') + '…' : intro, points };
@@ -115,9 +117,10 @@ async function main() {
   const posts = parseRss(await (await get(RSS, 'application/rss+xml, application/xml')).text()).slice(0, KEEP);
   const items = posts.map((p) => ({ ...prev.get(p.id), ...p }));
 
-  // Find wiki pages for posts that don't have one yet and are recent enough to get one.
+  // Look up wiki pages for recent posts every time (the wiki keeps editing them
+  // for a while), and for older posts only until one is found.
   const recent = Date.now() - RECHECK_DAYS * 86_400_000;
-  const want = items.filter((x) => !x.wiki && (!x.date || Date.parse(x.date) > recent)).map((x) => x.title);
+  const want = items.filter((x) => !x.wiki || !x.date || Date.parse(x.date) > recent).map((x) => x.title);
   if (want.length) {
     try {
       const pages = await wikiPages(want);

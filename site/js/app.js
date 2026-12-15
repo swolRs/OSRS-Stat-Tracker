@@ -652,7 +652,8 @@ function efficiencyBreakdown(w, acc) {
 }
 
 // ---- News ---------------------------------------------------------------
-const newsDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : '');
+// Jagex dates posts at midnight UTC, so show them as posted rather than shifting to Central.
+const newsDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
 const safeUrl = (u) => (/^https:\/\//.test(u || '') ? u : null);
 function newsSummary(x) {
   const w = x.wiki;
@@ -689,7 +690,7 @@ async function renderNews(el) {
   let cat = '';
   el.innerHTML = `<section class="card">
       <div class="card-head"><h2>OSRS news &amp; updates</h2>
-        ${cats.length > 1 ? `<div class="toolbar">${segmented('newscat', [['', 'All'], ...cats.map((c) => [c, c])], cat)}</div>` : ''}</div>
+        ${cats.length > 1 ? `<div class="toolbar news-cats">${segmented('newscat', [['', 'All'], ...cats.map((c) => [c, c])], cat)}</div>` : ''}</div>
       <div id="news-body"></div>
     </section>`;
   const draw = () => {
