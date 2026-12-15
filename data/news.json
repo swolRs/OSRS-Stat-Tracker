@@ -1,0 +1,301 @@
+{
+ "fetched": "2026-12-15T16:54:58.863Z",
+ "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
+ "items": [
+  {
+   "id": "https://secure.runescape.com/m=news/new-player-mobile-updates--more",
+   "title": "New Player Mobile Updates & More",
+   "link": "https://secure.runescape.com/m=news/new-player-mobile-updates--more?oldschool=1",
+   "date": "2026-12-09T00:00:00.000Z",
+   "category": "Game Updates",
+   "description": "This weeks brings a range of mobile updates, mainly featuring improvements for budding 'Scapers, alongside tweaks & fixes to TFA and more!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-09/NPMobile-Thumb.jpg",
+   "wiki": {
+    "title": "Update:New Player Mobile Updates & More",
+    "url": "https://oldschool.runescape.wiki/w/Update%3ANew_Player_Mobile_Updates_%26_More",
+    "sections": [
+     "Changelog - Wednesday, December 9th",
+     "New Player Mobile Updates",
+     "Android Picture in Picture",
+     "Mobile & Official Client Fixes",
+     "The Graveyard Fixes",
+     "Further The Fractured Archive Fixes",
+     "Hardcore Worlds Tweaks",
+     "Other Changes",
+     "Upcoming Last Batch of Name Release",
+     "Home for the Holidays"
+    ],
+    "intro": "Today’s game update is being delayed by ~30 minutes while we work to resolve a technical issue with the in-game interface.",
+    "points": [
+     "We’ve disabled autocorrect and predictive text within the game wherever the in-game keyboard is used.",
+     "We’ve added a step to Tutorial Island to introduce how to control the camera on mobile. You’ll only see this guide if you start Tutorial Island on mobile.",
+     "We’ve updated the Character name selection UI on Tutorial Island to make it clearer for new players, plus to prevent the keyboard covering important info on mobile. This only applies to Tutorial Island, and is shown on both mobile and desktop.",
+     "To give new adventurers more breathing room when they find themselves on Tutorial Island, all those UI boxes that are usually open and crowding the screen will now be closed by default.",
+     "Our open beta for Android Picture in Picture is here! It’s currently opt-in so we can monitor feedback and address any issues before we roll it out permanently.",
+     "Use the following commands in your chat box to enable/disable:"
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/game-status-information-centre",
+   "title": "Game Status Information Centre",
+   "link": "https://secure.runescape.com/m=news/game-status-information-centre?oldschool=1",
+   "date": "2026-12-08T00:00:00.000Z",
+   "category": "Technical",
+   "description": "Check this post for planned downtime, routine maintenance and any live game issues.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2022/thumbnail/Notes-Announcement.png",
+   "wiki": {
+    "title": "Update:Game Status Information Centre",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AGame_Status_Information_Centre",
+    "sections": [],
+    "intro": "",
+    "points": [
+     "318 - (UK) - Bounty Hunter World",
+     "548 - (Germany) - High-Risk PvP World",
+     "577 - (US) - Free-to-Play PvP World",
+     "559 - (UK) - LMS Competitive",
+     "10:45 UTC: 45-minute shutdown timer appears in-game",
+     "11:30 UTC: Game goes offline"
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/home-for-the-holidays",
+   "title": "Home for the Holidays",
+   "link": "https://secure.runescape.com/m=news/home-for-the-holidays?oldschool=1",
+   "date": "2026-12-07T00:00:00.000Z",
+   "category": "Community",
+   "description": "We’re packing this December with nostalgic moments to take you back in time to revisit your fondest RuneScape memories.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-07/NostalgiaThumb.png",
+   "wiki": {
+    "title": "Update:Home for the Holidays",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AHome_for_the_Holidays",
+    "sections": [
+     "Home for the Holidays",
+     "Contests",
+     "Christmas Livestream",
+     "Discord activities",
+     "Twitch Badges",
+     "Playlists",
+     "Merch"
+    ],
+    "intro": "",
+    "points": [
+     "Best Representation of Friendship"
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/gielinor-gazette---december-2026",
+   "title": "Gielinor Gazette - December 2026",
+   "link": "https://secure.runescape.com/m=news/gielinor-gazette---december-2026?oldschool=1",
+   "date": "2026-12-04T00:00:00.000Z",
+   "category": "Community",
+   "description": "We're back with the revamped version of the Gielinor Gazette to end the year!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-20/thumb.png",
+   "wiki": {
+    "title": "Update:Gielinor Gazette - December 2026",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AGielinor_Gazette_-_December_2026",
+    "sections": [
+     "OSRS Monthly Video",
+     "Project Status Updates",
+     "Words from the Team"
+    ],
+    "intro": "We’re back with another Gazette to bring in the festive season! There aren’t as many project status updates this time around (but we’ve retained them from the last issue in case you missed it), but we’ve got another Monthly Video looking across all of 2026 and 2027, some nostalgic memories from the team, and even a masterclass in how our artists (namely the wonderful Mod West) approach tidying…",
+    "points": [
+     "Apply Rondache’s UX to the Dragonfire Shield - we want to do this and very likely will, but have no fixed ETA for this at the moment.",
+     "Make the Mokhaiotil Cloth tradeable, similar to the Araxyte Fang - we will be doing this, but don’t have a clear delivery date yet.",
+     "“Can’t be doing with no RuneLite Quest Helper or Menu Entry Swapper!” If this sounds like you then you’ll be thrilled to hear that RuneScape has its own Plugin Hub in active development, with over 35 plugins already available, including:",
+     "So-called 'DailyScape' has been cut down massively. Just like with the Treasure Hunter changes, there’s more of an emphasis than ever on you progressing your account at your own pace and making sure that the time that you put in is valuable!",
+     "9:00 - Log in. Check Slack, emails. Drink coffee",
+     "9:30 - Daily stand-up, which is a 10 minute meeting to talk to the development team about current work"
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/new-player-mobile-updates",
+   "title": "New Player Mobile Updates",
+   "link": "https://secure.runescape.com/m=news/new-player-mobile-updates?oldschool=1",
+   "date": "2026-12-03T00:00:00.000Z",
+   "category": "Mobile",
+   "description": "Check out the upcoming mobile QoL we have in the works.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-03/MobileQolThumb.jpg",
+   "wiki": {
+    "title": "Update:New Player Mobile Updates",
+    "url": "https://oldschool.runescape.wiki/w/Update%3ANew_Player_Mobile_Updates",
+    "sections": [
+     "Coming Next Week",
+     "Before the End of the Year",
+     "In the Works"
+    ],
+    "intro": "Check out the upcoming mobile QoL we have in the works.",
+    "points": []
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/room-for-runescape-free-trial--major-updates",
+   "title": "Room For RuneScape? Free Trial & Major Updates!",
+   "link": "https://secure.runescape.com/m=news/room-for-runescape-free-trial--major-updates?oldschool=1",
+   "date": "2026-12-02T00:00:00.000Z",
+   "category": "Community",
+   "description": "Take a look at how RuneScape has changed, and why there may be room for two grinds in Gielinor today.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-02/ntkthumb.png",
+   "wiki": {
+    "title": "Update:Room For RuneScape? Free Trial & Major Updates!",
+    "url": "https://oldschool.runescape.wiki/w/Update%3ARoom_For_RuneScape%3F_Free_Trial_%26_Major_Updates!",
+    "sections": [
+     "Another Road Through Gielinor"
+    ],
+    "intro": "Take a look at how RuneScape has changed, and why there may be room for two grinds in Gielinor today.",
+    "points": [
+     "Quest Helper - Click blue through a range of supported quests (99 are currently available, with more to come).",
+     "Menu Entry Swapper - Customise control over right-click menus. Options can be reordered and hidden, left-click and shift-click defaults set, groups of items configured with name rules, and Walk here behaviour customised.",
+     "Tilemarkers - Mark and customise ground tiles, create and share presets.",
+     "Ground Items - Track items that drop on the ground, and filter to your preference.",
+     "Clue Trainer - Your go-to assistant for solving clues!",
+     "Hoard of Dragons: RuneScape’s Dragon Slayer II, Dragon Isle, an expansion to clues including a Grandmaster tier, and an Agility rework."
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/the-graveyard-and-tfa-tweaks",
+   "title": "The Graveyard and TFA Tweaks",
+   "link": "https://secure.runescape.com/m=news/the-graveyard-and-tfa-tweaks?oldschool=1",
+   "date": "2026-12-01T00:00:00.000Z",
+   "category": "Game Updates",
+   "description": "We’re kicking off December with feedback tweaks to The Graveyard and some fixes for The Fractured Archive.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-01/thumb1.jpg",
+   "wiki": {
+    "title": "Update:The Graveyard and TFA Tweaks",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AThe_Graveyard_and_TFA_Tweaks",
+    "sections": [
+     "Changelog - December 1st",
+     "The Graveyard Tweaks",
+     "The Fractured Archive Fixes",
+     "Other Changes",
+     "Make Good",
+     "PvP World Rota"
+    ],
+    "intro": "With today’s maintenance, additional security measures are being put in place after this weekend’s downtime that will require players to log back into the Jagex Launcher.",
+    "points": [
+     "You can now purchase duplicate Graceful pieces from Grace using GP if you’ve already green-logged the full set in your Collection Log:",
+     "Following the fight with Ræun during the quest, players can now speak to the Fremennik Warrior to sail back to Rellekka, providing an alternative to teleporting out of the area.",
+     "Speed boost functionality now correctly works with the new rapids around The Graveyard.",
+     "A minor typo has been corrected during The Graveyard quest.",
+     "Zorya’s flow (the special attack of Zorya’s tome) now correctly benefits from the +2 attack range of the Longrange attack style.",
+     "Fixed an issue that allowed Xarth to be safespotted during his first phase when standing on a specific tile."
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/november-28th-downtime",
+   "title": "November 28th Downtime",
+   "link": "https://secure.runescape.com/m=news/november-28th-downtime?oldschool=1",
+   "date": "2026-11-28T00:00:00.000Z",
+   "category": "Technical",
+   "description": "Act & Keep Your Account Safe",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2023/newsposts/thumbnail/THUMBNAIL-Statement.png",
+   "wiki": {
+    "title": "Update:November 28th Downtime",
+    "url": "https://oldschool.runescape.wiki/w/Update%3ANovember_28th_Downtime",
+    "sections": [],
+    "intro": "",
+    "points": [
+     "Update Your Password: Your password was hashed (encrypted), but it’s best to err on the side of caution and update it.",
+     "Be vigilant for phishing: Email addresses were exposed so don’t take anything at face value. If you have any doubt, go direct to our website and manage your account there.",
+     "Hashed password, which is basically an encryption that is very hard to decode into a legible version of your actual password",
+     "Authenticator token information.",
+     "Change your password and any reused passwords on other accounts.",
+     "If you had MFA-enabled, reinstate your preferred MFA settings."
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/community-spotlight-chunk-accounts",
+   "title": "Community Spotlight: Chunk Accounts",
+   "link": "https://secure.runescape.com/m=news/community-spotlight-chunk-accounts?oldschool=1",
+   "date": "2026-11-27T00:00:00.000Z",
+   "category": "Community",
+   "description": "We're joined by Fray, Agile Tom, Tellacon, Josh Isn't Gaming and Maikeru.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-23/chunkmanthumb.png"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/the-chosen-commander---post-quest-activities-poll-blog",
+   "title": "The Chosen Commander - Post-Quest Activities Poll Blog",
+   "link": "https://secure.runescape.com/m=news/the-chosen-commander---post-quest-activities-poll-blog?oldschool=1",
+   "date": "2026-11-27T00:00:00.000Z",
+   "category": "Future Updates",
+   "description": "What lies beyond Zanik's storyline for Dorgesh-Kaan?",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-19/thumb.png",
+   "wiki": {
+    "title": "Update:The Chosen Commander - Post-Quest Activities Poll Blog",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AThe_Chosen_Commander_-_Post-Quest_Activities_Poll_Blog",
+    "sections": [
+     "Blog Update - Friday, November 27th",
+     "The Chosen Commander",
+     "The Throne Room",
+     "Campfire Sites",
+     "The Gasworks",
+     "The Infernogizmo 3750 Mk. 2",
+     "The Unstable Device",
+     "The Robust Flask v6",
+     "The Crystal Feather"
+    ],
+    "intro": "We've got another poll blog coming your way, except this one substitutes underwater activities for underground activities!",
+    "points": [
+     "If you have a flask in your inventory, potions in the bank will have a 'Fill-flask' option when right-clicked.",
+     "If you're in the bank interface and have a flask in your inventory, the flask will have a 'Refill' option when right-clicked.",
+     "If you're in the bank interface and have a flask in your inventory, the flask's potion doses can be emptied into the bank directly, as long as you have enough vials in the bank.",
+     "All of the above is also plugged in to the Potion Storage system.",
+     "Fill the Sand Hopper (green) with up to 20 buckets of sand at a time. Note that you’ll lose your bucket, but the crew working the factory have a seemingly endless supply.",
+     "Navigate to the opposite side of the machine while the goblin workers add some secret ingredients into the mix. We’ve tried repeatedly to ask them what these ingredients are but to no avail, so we’ll let them keep their secrets."
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/the-graveyard--quest-month-week-iv",
+   "title": "The Graveyard | Quest Month Week IV",
+   "link": "https://secure.runescape.com/m=news/the-graveyard--quest-month-week-iv?oldschool=1",
+   "date": "2026-11-25T00:00:00.000Z",
+   "category": "Game Updates",
+   "description": "The Graveyard, a new Master tier quest that continues Olaf's story, is here! Plus, a new Agility Course with a hybrid intensity pattern awaits those who answer",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-25/thumb.png"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/gielinor-gazette---november-2026",
+   "title": "Gielinor Gazette - November 2026",
+   "link": "https://secure.runescape.com/m=news/gielinor-gazette---november-2026?oldschool=1",
+   "date": "2026-11-20T00:00:00.000Z",
+   "category": "Community",
+   "description": "The Gielinor Gazette is back with a brand new format and a monthly video to boot!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-20/thumb.png"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/quest-month-week-3--tfa-practice-mode",
+   "title": "Quest Month Week 3 & TFA Practice Mode",
+   "link": "https://secure.runescape.com/m=news/quest-month-week-3--tfa-practice-mode?oldschool=1",
+   "date": "2026-11-18T00:00:00.000Z",
+   "category": "Game Updates",
+   "description": "As we move into the third week of Quest Month, two more fresh adventures await, along with handy new rewards to unlock!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/thm.png"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/melvor-idle-2-a-runescape-adventure---early-access-out-now",
+   "title": "Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
+   "link": "https://secure.runescape.com/m=news/melvor-idle-2-a-runescape-adventure---early-access-out-now?oldschool=1",
+   "date": "2026-11-17T00:00:00.000Z",
+   "category": "Community",
+   "description": "Melvor Idle 2: A RuneScape Adventure is out now in Early Access!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/Newspost.jpg"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/jagex-accounts-now-required-heres-what-to-do",
+   "title": "Jagex Accounts Now Required: Here's What To Do",
+   "link": "https://secure.runescape.com/m=news/jagex-accounts-now-required-heres-what-to-do?oldschool=1",
+   "date": "2026-11-17T00:00:00.000Z",
+   "category": "Technical",
+   "description": "Legacy accounts are finally being universally upgraded to a more modern, secure account system.",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2023/newsposts/thumbnail/THUMBNAIL-Statement.png"
+  }
+ ]
+}
