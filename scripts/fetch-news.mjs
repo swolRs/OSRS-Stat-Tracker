@@ -66,7 +66,7 @@ export function plain(w = '') {
 export function summariseWikitext(text, { bullets = 6 } = {}) {
   const sections = [...text.matchAll(/^==\s*([^=].*?)\s*==\s*$/gm)].map((m) => plain(m[1]))
     .filter((h) => h && !/^(changes|references|gallery|trivia|update|poll|see also|developer.?s? note)/i.test(h));
-  const notice = /\b(delayed|being extended|downtime|servers? (will|are)|maintenance)\b/i;
+  const notice = /\b(delayed|being extended|downtime|countdown|will begin|servers? (will|are)|maintenance|launching at)\b/i;
   const intro = text.split(/^==/m)[0].split(/\n\s*\n/).map(plain).find((p) => p.length > 40 && !notice.test(p)) || '';
   const points = [];
   for (const line of text.split('\n')) {

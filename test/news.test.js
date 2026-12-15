@@ -43,6 +43,8 @@ test('summariseWikitext pulls sections, intro and key bullet points', () => {
   const text = `{{Update|date=9 December 2026}}
 Today's game update is being delayed by ~30 minutes while we work to resolve a technical issue.
 
+The 45-minute countdown timer will begin at 11:15 AM UTC with the game update launching at noon.
+
 This week we're bringing a batch of [[mobile]] changes for '''new players''', and fixes to [[Tutorial Island|TFA]].
 
 ==Mobile changes==
