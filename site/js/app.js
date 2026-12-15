@@ -8,7 +8,7 @@ import { bossLuck, clogCounts, luckLabel } from '../lib/luck.js';
 import { XP_TABLE } from '../lib/xp.js';
 import { playHeatmap, MAX_GAP_HOURS } from '../lib/heatmap.js';
 import { levelForXp, xpToNext, levelProgress, virtualTotal } from '../lib/xp.js';
-import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, loadWom, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
+import { loadIndex, loadAccounts, loadPlayer, lookupLive, checkNow, rankView, loadClog, loadWom, loadNews, getSaved, rememberSearch, togglePin, removeSaved } from './data.js';
 import { fmt, short, signed, trendClass, rankChange, displayName, wikiLink, icon, setIcons, categoryOf, CLUE_ORDER, typeBadge, timeAgo, esc } from './format.js';
 import { dailyGainsChart, lineChart } from './chart.js';
 import { renderTheme, initTheme, toggleMode } from './theme-page.js';
@@ -60,6 +60,7 @@ const PAGES = {
   pets: { label: 'Pets', render: renderPets },
 };
 const GLOBAL_PAGES = {
+  news: { label: '📰 News', render: (el) => renderNews(el) },
   ge: { label: '📊 GE', render: (el) => renderGe(el) },
   watchlist: { label: 'Watchlist', render: renderWatchlist },
   saved: { label: 'Saved', render: renderSaved },
@@ -210,7 +211,8 @@ async function renderDashboard(el, acc) {
       <section class="card"><div class="card-head"><h2>Latest milestones</h2><a href="${link('milestones', acc.name)}" class="small">All →</a></div><div id="dash-ms"></div></section>
       <section class="card"><div class="card-head"><h2>Goals</h2><a href="${link('goals', acc.name)}" class="small">Edit →</a></div><div id="dash-goals"></div></section>
       <section class="card"><div class="card-head"><h2>Efficiency</h2><span class="small muted">from Wise Old Man</span></div><div id="dash-eff"></div></section>
-    </div>`;
+    </div>
+    <section class="card" id="dash-news-card"><div class="card-head"><h2>OSRS news &amp; updates</h2><a href="#/news" class="small">All news →</a></div><div id="dash-news"><p class="muted small">Loading…</p></div></section>`;
 
   if (acc.tracked) {
     const draw = () => dailyGainsChart(el.querySelector('#daily'), dailySeries(acc.snapshots, +prefs.chartDays), { names: acc.names, rankLabel: acc.rankShort === 'Rank' ? 'Overall rank' : 'Overall ' + acc.rankLabel.toLowerCase() });
@@ -257,6 +259,7 @@ async function renderDashboard(el, acc) {
   const goals = loadGoals(acc).slice(0, 3);
   gbox.innerHTML = goals.length && acc.tracked ? goals.map((g) => goalRow(g, acc, true)).join('') : `<p class="muted">No goals yet. <a href="${link('goals', acc.name)}">Set one →</a></p>`;
   loadWom(acc.name).then((w) => { const b = el.querySelector('#dash-eff'); if (b) b.innerHTML = efficiencySummary(w); });
+  loadNews().then((n) => { const b = el.querySelector('#dash-news'); if (b) b.innerHTML = newsList(n, 5); });
 }
 
 function topNSelect() {
@@ -646,6 +649,55 @@ function efficiencyBreakdown(w, acc) {
     <div class="grid-2 eff-grid"><div><h3>Most EHP by skill</h3>${bars(w.skills, 'h')}</div><div><h3>Most EHB by boss</h3>${bars(w.bosses, 'h')}</div></div>
     ${hist.length > 1 ? '<h3>EHP over time</h3><div id="ehp-line"></div>' : ''}
     <p class="small muted">EHP and EHB are Wise Old Man's estimates of hours spent at the fastest known rates. Updated with each stats update${w.updatedAt ? `; WOM last saw this account ${new Date(w.updatedAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : ''}.</p>`;
+}
+
+// ---- News ---------------------------------------------------------------
+const newsDate = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Chicago' }) : '');
+const safeUrl = (u) => (/^https:\/\//.test(u || '') ? u : null);
+function newsSummary(x) {
+  const w = x.wiki;
+  if (!w || (!w.intro && !w.points?.length && !w.sections?.length)) {
+    return `<p class="muted small">No OSRS Wiki summary yet${x.category === 'Game Updates' ? ': the wiki usually writes one up within a day or two of an update' : ''}.</p>`;
+  }
+  return `${w.intro ? `<p>${esc(w.intro)}</p>` : ''}
+    ${w.points?.length ? `<h4>Key changes</h4><ul class="news-points">${w.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    ${w.sections?.length ? `<p class="small muted"><b>Covers:</b> ${w.sections.map(esc).join(' · ')}</p>` : ''}`;
+}
+function newsItem(x, open = false) {
+  const link = safeUrl(x.link); const img = safeUrl(x.image); const wiki = safeUrl(x.wiki?.url);
+  return `<article class="news-item">
+    ${img ? `<img class="news-thumb" src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+    <div class="news-body">
+      <div class="news-meta small muted">${x.category ? `<span class="news-cat">${esc(x.category)}</span>` : ''}${esc(newsDate(x.date))}</div>
+      <h3>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</h3>
+      <p class="news-desc">${esc(x.description)}</p>
+      <details class="news-sum" ${open ? 'open' : ''}><summary>Summary</summary>${newsSummary(x)}
+        <p class="small">${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Read the full post ↗</a>` : ''}${wiki ? ` · <a href="${esc(wiki)}" target="_blank" rel="noopener">Update page on the OSRS Wiki ↗</a>` : ''}</p>
+      </details>
+    </div>
+  </article>`;
+}
+function newsList(n, limit) {
+  if (!n?.items?.length) return '<p class="muted">News appears after the next stats update fetches it.</p>';
+  return n.items.slice(0, limit).map((x) => newsItem(x)).join('') +
+    `<p class="small muted">From the official Old School RuneScape news, with summaries from each update's OSRS Wiki page. Checked with every stats update${n.fetched ? `, last ${new Date(n.fetched).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' })}` : ''}.</p>`;
+}
+
+async function renderNews(el) {
+  const n = await loadNews();
+  const cats = [...new Set((n?.items || []).map((x) => x.category).filter(Boolean))];
+  let cat = '';
+  el.innerHTML = `<section class="card">
+      <div class="card-head"><h2>OSRS news &amp; updates</h2>
+        ${cats.length > 1 ? `<div class="toolbar">${segmented('newscat', [['', 'All'], ...cats.map((c) => [c, c])], cat)}</div>` : ''}</div>
+      <div id="news-body"></div>
+    </section>`;
+  const draw = () => {
+    const items = (n?.items || []).filter((x) => !cat || x.category === cat);
+    el.querySelector('#news-body').innerHTML = newsList({ ...n, items }, 40);
+  };
+  onSeg(el, 'newscat', (v) => { cat = v; el.querySelectorAll('[data-seg="newscat"] button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); });
+  draw();
 }
 
 // ---- Stats --------------------------------------------------------------

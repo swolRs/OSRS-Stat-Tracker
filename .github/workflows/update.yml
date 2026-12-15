@@ -52,6 +52,10 @@ jobs:
         if: github.event_name != 'push'
         run: node scripts/fetch-wom.mjs
 
+      - name: Fetch OSRS news and wiki update summaries
+        if: github.event_name != 'push'
+        run: node scripts/fetch-news.mjs
+
       - name: Commit new data
         if: github.event_name != 'push'
         run: |

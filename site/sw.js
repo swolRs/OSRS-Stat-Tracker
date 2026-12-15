@@ -1,6 +1,6 @@
 // Service worker: lets the app install on phones and open offline.
 // Network first (stats change often), cached copy when offline.
-const CACHE = 'ost-v5';
+const CACHE = 'ost-v6';
 const SHELL = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/app.js', './js/data.js', './js/format.js', './js/chart.js', './js/theme.js', './js/theme-page.js', './js/pets.js',

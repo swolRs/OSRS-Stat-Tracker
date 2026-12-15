@@ -33,6 +33,14 @@ export async function loadClog(name) {
   return { fetched: json.fetched, ...(json.data?.data || json.data || {}) };
 }
 
+// OSRS news posts (with wiki summaries) saved by the update, or null.
+export async function loadNews() {
+  try {
+    const res = await fetch(`data/news.json?v=${Math.floor(Date.now() / 600000)}`);
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
+
 // Efficiency stats saved from Wise Old Man by the update, or null.
 export async function loadWom(name) {
   try {
