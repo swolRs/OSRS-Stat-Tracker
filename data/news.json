@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-15T16:54:58.863Z",
+ "fetched": "2026-12-15T17:00:01.652Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -25,14 +25,14 @@
      "Upcoming Last Batch of Name Release",
      "Home for the Holidays"
     ],
-    "intro": "Today’s game update is being delayed by ~30 minutes while we work to resolve a technical issue with the in-game interface.",
+    "intro": "The 45-minute countdown timer will begin at Wednesday, December 9th at 11:15 AM UTC with the game update launching at Wednesday, December 9th at 12:00 PM UTC.",
     "points": [
      "We’ve disabled autocorrect and predictive text within the game wherever the in-game keyboard is used.",
      "We’ve added a step to Tutorial Island to introduce how to control the camera on mobile. You’ll only see this guide if you start Tutorial Island on mobile.",
      "We’ve updated the Character name selection UI on Tutorial Island to make it clearer for new players, plus to prevent the keyboard covering important info on mobile. This only applies to Tutorial Island, and is shown on both mobile and desktop.",
      "To give new adventurers more breathing room when they find themselves on Tutorial Island, all those UI boxes that are usually open and crowding the screen will now be closed by default.",
      "Our open beta for Android Picture in Picture is here! It’s currently opt-in so we can monitor feedback and address any issues before we roll it out permanently.",
-     "Use the following commands in your chat box to enable/disable:"
+     "Reminder that some operating systems may overrule settings implemented in the game, which we’re unable to control."
     ]
    }
   },
@@ -54,8 +54,8 @@
      "548 - (Germany) - High-Risk PvP World",
      "577 - (US) - Free-to-Play PvP World",
      "559 - (UK) - LMS Competitive",
-     "10:45 UTC: 45-minute shutdown timer appears in-game",
-     "11:30 UTC: Game goes offline"
+     "~11:30 UTC: The game comes back online",
+     "~9:30 UTC: The game comes back online."
     ]
    }
   },
@@ -105,10 +105,7 @@
     "points": [
      "Apply Rondache’s UX to the Dragonfire Shield - we want to do this and very likely will, but have no fixed ETA for this at the moment.",
      "Make the Mokhaiotil Cloth tradeable, similar to the Araxyte Fang - we will be doing this, but don’t have a clear delivery date yet.",
-     "“Can’t be doing with no RuneLite Quest Helper or Menu Entry Swapper!” If this sounds like you then you’ll be thrilled to hear that RuneScape has its own Plugin Hub in active development, with over 35 plugins already available, including:",
-     "So-called 'DailyScape' has been cut down massively. Just like with the Treasure Hunter changes, there’s more of an emphasis than ever on you progressing your account at your own pace and making sure that the time that you put in is valuable!",
-     "9:00 - Log in. Check Slack, emails. Drink coffee",
-     "9:30 - Daily stand-up, which is a 10 minute meeting to talk to the development team about current work"
+     "So-called 'DailyScape' has been cut down massively. Just like with the Treasure Hunter changes, there’s more of an emphasis than ever on you progressing your account at your own pace and making sure that the time that you put in is valuable!"
     ]
    }
   },
@@ -176,14 +173,14 @@
      "Make Good",
      "PvP World Rota"
     ],
-    "intro": "With today’s maintenance, additional security measures are being put in place after this weekend’s downtime that will require players to log back into the Jagex Launcher.",
+    "intro": "If you have already changed your password and set up your preferred Multi-Factor Authentication (MFA) then all you will need to do is log back in as normal.",
     "points": [
-     "You can now purchase duplicate Graceful pieces from Grace using GP if you’ve already green-logged the full set in your Collection Log:",
      "Following the fight with Ræun during the quest, players can now speak to the Fremennik Warrior to sail back to Rellekka, providing an alternative to teleporting out of the area.",
      "Speed boost functionality now correctly works with the new rapids around The Graveyard.",
      "A minor typo has been corrected during The Graveyard quest.",
      "Zorya’s flow (the special attack of Zorya’s tome) now correctly benefits from the +2 attack range of the Longrange attack style.",
-     "Fixed an issue that allowed Xarth to be safespotted during his first phase when standing on a specific tile."
+     "Fixed an issue that allowed Xarth to be safespotted during his first phase when standing on a specific tile.",
+     "Fixed a bug where using a 2-tile melee weapon, such as Noxious halberd, would result in taking damage during Ezekiel’ second phase despite being within a safe range."
     ]
    }
   },
@@ -268,7 +265,21 @@
    "date": "2026-11-20T00:00:00.000Z",
    "category": "Community",
    "description": "The Gielinor Gazette is back with a brand new format and a monthly video to boot!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-20/thumb.png"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-20/thumb.png",
+   "wiki": {
+    "title": "Update:Gielinor Gazette - November 2026",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AGielinor_Gazette_-_November_2026",
+    "sections": [
+     "OSRS Monthly Video",
+     "Status Updates",
+     "Words From the Team"
+    ],
+    "intro": "The Gielinor Gazette is back with a renewed focus and consistent format. From now on, we'll use the Gazette every month to share our OSRS Monthly video, give status updates on various long-term or long-standing projects. We'll also include at least one small article or discussion from the team about what they've been up to recently, fun thoughts or musings on Old School generally, or even just…",
+    "points": [
+     "Apply Rondache’s UX to the Dragonfire Shield - we want to do this and very likely will, but have no fixed ETA for this at the moment.",
+     "Make the Mokhaiotil Cloth tradeable, similar to the Araxyte Fang - we will be doing this, but don’t have a clear delivery date yet."
+    ]
+   }
   },
   {
    "id": "https://secure.runescape.com/m=news/quest-month-week-3--tfa-practice-mode",
@@ -277,7 +288,32 @@
    "date": "2026-11-18T00:00:00.000Z",
    "category": "Game Updates",
    "description": "As we move into the third week of Quest Month, two more fresh adventures await, along with handy new rewards to unlock!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/thm.png"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/thm.png",
+   "wiki": {
+    "title": "Update:Quest Month Week 3 & TFA Practice Mode",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AQuest_Month_Week_3_%26_TFA_Practice_Mode",
+    "sections": [
+     "Blog Update - November 18th 13:55pm UTC",
+     "Changelog - November 18th",
+     "Quest Month Week Three",
+     "The Fractured Archive Tweaks & Practice Mode",
+     "Hardcore Worlds",
+     "Mobile & Client",
+     "Other Changes",
+     "Q&A Livestreams",
+     "Jagex Account Migration",
+     "Player Support and Anti-Cheating Statistics"
+    ],
+    "intro": "",
+    "points": [
+     "Two more surprise quests have been added as we enter the third week of Quest Month!",
+     "Reverted last week’s 10% HP increase for duo scales. The base unique chance has been further adjusted from 1 in 16 to 1 in 17 to compensate. Check out the main blog for a little more information.",
+     "Practice Mode is now available! Use it to practise unlocked encounters, retry after wipes and skip phases, without affecting normal-mode records or earning loot.",
+     "Fixed an issue where some special attacks (including the Crimson kisten and Dragon claws) could deal incorrect damage to Ezekiel while he was stunned.",
+     "Venator bow attacks that bounce between Dagon’hai now consume only one buff per shot.",
+     "Alliance Log records in the lobby now update consistently when new personal or global best times are set."
+    ]
+   }
   },
   {
    "id": "https://secure.runescape.com/m=news/melvor-idle-2-a-runescape-adventure---early-access-out-now",
@@ -286,7 +322,19 @@
    "date": "2026-11-17T00:00:00.000Z",
    "category": "Community",
    "description": "Melvor Idle 2: A RuneScape Adventure is out now in Early Access!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/Newspost.jpg"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/Newspost.jpg",
+   "wiki": {
+    "title": "Update:Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AMelvor_Idle_2%3A_A_RuneScape_Adventure_-_Early_Access_Out_Now!",
+    "sections": [
+     "Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
+     "What is an Idle Game?",
+     "A RuneScape Adventure",
+     "Find Out More"
+    ],
+    "intro": "",
+    "points": []
+   }
   },
   {
    "id": "https://secure.runescape.com/m=news/jagex-accounts-now-required-heres-what-to-do",
@@ -295,7 +343,28 @@
    "date": "2026-11-17T00:00:00.000Z",
    "category": "Technical",
    "description": "Legacy accounts are finally being universally upgraded to a more modern, secure account system.",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2023/newsposts/thumbnail/THUMBNAIL-Statement.png"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2023/newsposts/thumbnail/THUMBNAIL-Statement.png",
+   "wiki": {
+    "title": "Update:Jagex Accounts Now Required: Here's What To Do",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AJagex_Accounts_Now_Required%3A_Here's_What_To_Do",
+    "sections": [
+     "Jagex Accounts Now Required: Here's What To Do",
+     "Identifying Legacy Accounts & What Happens",
+     "What to Know As You Upgrade",
+     "A Message to our VPN Users",
+     "What Happens If I Don't Upgrade?",
+     "Learn More"
+    ],
+    "intro": "",
+    "points": [
+     "Once you've upgraded your character there's no going back, so make sure you create a Jagex account with a secure, accessible email address. We recommend you add 2FA to whichever email you choose to best protect your account.",
+     "Your old RuneScape login details will become invalid, instead, you'll use your new Jagex email and password for all of your imported characters (so don't forget it!)",
+     "Jagex Accounts have 2FA by default via email. Other options are available, including Authenticator Apps - so be sure to spend a moment to set up your preferred method.",
+     "Up to 50 RuneScape characters can be added to your Jagex account, but choose wisely; they can't be removed once they're linked",
+     "You'll need to use the Jagex Launcher to play via your favoured client (RuneScape, Old School, RuneLite) on your desktop or via our mobile apps.",
+     "To purchase items from the store, you'll log in with your Jagex account and select which character you want to make the purchase on"
+    ]
+   }
   }
  ]
 }
