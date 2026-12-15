@@ -27,17 +27,17 @@ export async function snapshotAccount(name, now = new Date()) {
   }
   if (!tables.regular) return { name, ok: false, error: 'Not found on the Hiscores' };
 
-  const { type, modeTable } = detectType(tables);
+  const player = await loadPlayer(name);
+  const last = player.snapshots[player.snapshots.length - 1];
+  const { type, modeTable } = detectType(tables, { type: player.type, xp: last?.s?.overall?.[2] ?? null });
   const snap = { t: now.toISOString(), s: tables.regular.s, a: tables.regular.a };
   if (modeTable) snap.m = ranksOnly(tables[modeTable]);
 
-  const player = await loadPlayer(name);
   player.type = type;
   player.lastChecked = snap.t;
   player.names = { ...player.names, ...tables.regular.names };
   player.firstTracked ??= snap.t;
 
-  const last = player.snapshots[player.snapshots.length - 1];
   const stored = shouldStore(last, snap);
   if (stored) player.snapshots.push(snap);
   player.snapshots = pruneSnapshots(player.snapshots);

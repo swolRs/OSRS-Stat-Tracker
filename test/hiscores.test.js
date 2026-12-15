@@ -41,3 +41,15 @@ test('detectType', () => {
   assert.equal(detectType({ regular: reg, ironman: stale }).type, 'deironed');
   assert.equal(detectType({ regular: null }).type, 'unknown');
 });
+
+test('detectType: a mode table a little behind mid-session is not a de-iron', async () => {
+  const at = (xp) => ({ s: { overall: [1, 2000, xp] }, a: {} });
+  // Regular table read after a few more kills than the ironman table.
+  const tables = { regular: at(481_819_723), ironman: at(481_815_100) };
+  assert.equal(detectType(tables).type, 'deironed'); // no history: can't tell
+  assert.equal(detectType(tables, { type: 'ironman', xp: 481_555_363 }).type, 'ironman'); // ironman XP grew
+  // Truly de-ironed: the ironman table is frozen at the old XP.
+  assert.equal(detectType({ regular: at(481_819_723), ironman: at(481_555_363) }, { type: 'ironman', xp: 481_555_363 }).type, 'deironed');
+  // A hardcore that lost its status keeps an HC table that has stopped growing.
+  assert.equal(detectType({ regular: at(900), ironman: at(900), hardcore: at(700) }, { type: 'hardcore', xp: 700 }).type, 'ironman_ex_hardcore');
+});
