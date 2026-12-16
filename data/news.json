@@ -1,7 +1,49 @@
 {
- "fetched": "2026-12-16T05:53:28.925Z",
+ "fetched": "2026-12-16T17:04:03.567Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
+  {
+   "id": "https://secure.runescape.com/m=news/christmas-2026--native-mobile-ge-notifications",
+   "title": "Christmas 2026 & Native Mobile GE Notifications",
+   "link": "https://secure.runescape.com/m=news/christmas-2026--native-mobile-ge-notifications?oldschool=1",
+   "date": "2026-12-16T00:00:00.000Z",
+   "category": "Game Updates",
+   "description": "We’re bringing this year to a close with our next Christmas Event!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-16/Thumb-Xmas.jpg",
+   "wiki": {
+    "title": "Update:Christmas 2026 & Native Mobile GE Notifications",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AChristmas_2026_%26_Native_Mobile_GE_Notifications",
+    "sections": [
+     "Changelog - December 16th",
+     "Christmas Event 2026",
+     "Grand Exchange Mobile Native Notifications",
+     "Hardcore Worlds Grouping Rota",
+     "Other Changes",
+     "Christmas Livestream - December 17th",
+     "Organised Chaos: Free-to-Play Castle Wars",
+     "Merch",
+     "PvP World Rota"
+    ],
+    "intro": "We’re bringing this year to a close with our next Christmas Event!",
+    "points": [
+     "Our final seasonal event of the year is out today! Anti-Santa is feeling lonely seeing everyone celebrate Christmas so you help cheer him up and show him the joys of Christmas!",
+     "We’ve added a feature for Mobile that allows you to be notified when your Grand Exchange offers have been bought or sold!",
+     "To help players group up in Hardcore Worlds, we’ve released a weekly rota to broadcast your chance to group up.",
+     "These will launch at the appropriate times per world, relative to each regions timezone: UK/German (UTC), US (PDT), Australia (AEST) and Singapore (BST/BTT/UTC+6).",
+     "Following the Graceful System Rework, the handful of players who missed out on their Marks of Grace refund due to inventory overflow can now claim them by speaking to Grace.",
+     "The floor in Ocellus Phase Four will now correctly destroy the floor within Practice Mode when you skip phases."
+    ]
+   }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/community-spotlight-gothosrs",
+   "title": "Community Spotlight: GothOSRS",
+   "link": "https://secure.runescape.com/m=news/community-spotlight-gothosrs?oldschool=1",
+   "date": "2026-12-16T00:00:00.000Z",
+   "category": "Community",
+   "description": "Meet GothOSRS, the purely mobile content creator!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-15/GothThumb.jpg"
+  },
   {
    "id": "https://secure.runescape.com/m=news/new-player-mobile-updates--more",
    "title": "New Player Mobile Updates & More",
@@ -312,57 +354,6 @@
      "Fixed an issue where some special attacks (including the Crimson kisten and Dragon claws) could deal incorrect damage to Ezekiel while he was stunned.",
      "Venator bow attacks that bounce between Dagon’hai now consume only one buff per shot.",
      "Alliance Log records in the lobby now update consistently when new personal or global best times are set."
-    ]
-   }
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/melvor-idle-2-a-runescape-adventure---early-access-out-now",
-   "title": "Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
-   "link": "https://secure.runescape.com/m=news/melvor-idle-2-a-runescape-adventure---early-access-out-now?oldschool=1",
-   "date": "2026-11-17T00:00:00.000Z",
-   "category": "Community",
-   "description": "Melvor Idle 2: A RuneScape Adventure is out now in Early Access!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/Newspost.jpg",
-   "wiki": {
-    "title": "Update:Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AMelvor_Idle_2%3A_A_RuneScape_Adventure_-_Early_Access_Out_Now!",
-    "sections": [
-     "Melvor Idle 2: A RuneScape Adventure - Early Access Out Now!",
-     "What is an Idle Game?",
-     "A RuneScape Adventure",
-     "Find Out More"
-    ],
-    "intro": "",
-    "points": []
-   }
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/jagex-accounts-now-required-heres-what-to-do",
-   "title": "Jagex Accounts Now Required: Here's What To Do",
-   "link": "https://secure.runescape.com/m=news/jagex-accounts-now-required-heres-what-to-do?oldschool=1",
-   "date": "2026-11-17T00:00:00.000Z",
-   "category": "Technical",
-   "description": "Legacy accounts are finally being universally upgraded to a more modern, secure account system.",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2023/newsposts/thumbnail/THUMBNAIL-Statement.png",
-   "wiki": {
-    "title": "Update:Jagex Accounts Now Required: Here's What To Do",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AJagex_Accounts_Now_Required%3A_Here's_What_To_Do",
-    "sections": [
-     "Jagex Accounts Now Required: Here's What To Do",
-     "Identifying Legacy Accounts & What Happens",
-     "What to Know As You Upgrade",
-     "A Message to our VPN Users",
-     "What Happens If I Don't Upgrade?",
-     "Learn More"
-    ],
-    "intro": "",
-    "points": [
-     "Once you've upgraded your character there's no going back, so make sure you create a Jagex account with a secure, accessible email address. We recommend you add 2FA to whichever email you choose to best protect your account.",
-     "Your old RuneScape login details will become invalid, instead, you'll use your new Jagex email and password for all of your imported characters (so don't forget it!)",
-     "Jagex Accounts have 2FA by default via email. Other options are available, including Authenticator Apps - so be sure to spend a moment to set up your preferred method.",
-     "Up to 50 RuneScape characters can be added to your Jagex account, but choose wisely; they can't be removed once they're linked",
-     "You'll need to use the Jagex Launcher to play via your favoured client (RuneScape, Old School, RuneLite) on your desktop or via our mobile apps.",
-     "To purchase items from the store, you'll log in with your Jagex account and select which character you want to make the purchase on"
     ]
    }
   }
