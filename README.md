@@ -20,6 +20,7 @@ Everything runs on GitHub. There's no server to look after.
 - **Watchlist and Saved:** tracked accounts, plus every player you've searched for (saved in your browser).
 - **GE market:** the 📊 button opens a stock-market style Grand Exchange page from the OSRS Wiki's real-time prices: scrolling ticker, GE index, top movers (24h / 7d), priciest trades, volatility, most traded, flip / dip / momentum ideas, and a searchable item chart.
 - **World map:** the 🗺️ button at the top opens a full-screen, zoomable map of Gielinor with floors, quick jumps to towns and in-game coordinates. Tiles come from the RuneScape Wiki maps project.
+- **Warfront theme:** an animated skin (Theme page) with a burning, ruined skyline, drifting smoke, embers, searchlights and film grain. The scene takes its colour from your accent, pauses when the tab is hidden and stays still if animations are off or your device asks for reduced motion.
 - **Wiki links:** every skill, boss, raid, clue tier and activity name opens its OSRS Wiki page.
 - **Theme:** nine built-in skins, every colour editable, fonts, text size, roundness, spacing, card style, shadows. Save your own skins and share them as a code.
 

@@ -1,6 +1,8 @@
 // Themes ("skins"). Every value is a CSS variable, so the whole app restyles
 // from one object. The chosen theme and saved custom skins live in localStorage.
 
+import { setFx } from './fx.js';
+
 export const COLOR_FIELDS = [
   ['bg', 'Page background'], ['surface', 'Card background'], ['surface2', 'Raised / hover'],
   ['border', 'Borders'], ['text', 'Main text'], ['muted', 'Secondary text'],
@@ -15,13 +17,15 @@ export const FONTS = {
   cinzel: { label: 'Cinzel (fantasy)', css: "'Cinzel', Georgia, serif", google: 'Cinzel:wght@400;600;700' },
   merriweather: { label: 'Merriweather (serif)', css: "'Merriweather', Georgia, serif", google: 'Merriweather:wght@400;700' },
   vt323: { label: 'VT323 (retro)', css: "'VT323', monospace", google: 'VT323' },
+  oswald: { label: 'Oswald (military)', css: "'Oswald', 'Arial Narrow', sans-serif", google: 'Oswald:wght@400;600;700' },
+  stencil: { label: 'Stardos Stencil', css: "'Stardos Stencil', 'Arial Narrow', sans-serif", google: 'Stardos+Stencil:wght@400;700' },
   pixel: { label: 'Silkscreen (pixel)', css: "'Silkscreen', monospace", google: 'Silkscreen:wght@400;700' },
   mono: { label: 'JetBrains Mono', css: "'JetBrains Mono', ui-monospace, monospace", google: 'JetBrains+Mono:wght@400;700' },
 };
 
 const base = {
   font: 'system', headingFont: 'system', fontSize: 15, radius: 10, density: 'comfortable',
-  cardStyle: 'bordered', shadow: 'soft', numberStyle: 'full', animations: true,
+  cardStyle: 'bordered', shadow: 'soft', numberStyle: 'full', animations: true, fx: 'none',
 };
 
 export const PRESETS = {
@@ -33,6 +37,7 @@ export const PRESETS = {
   abyss: { ...base, name: 'Abyss', mode: 'dark', cardStyle: 'glass', colors: { bg: '#0d0a17', surface: '#171127', surface2: '#221a38', border: '#33284f', text: '#ece6ff', muted: '#9a8fbf', accent: '#a374ff', accent2: '#ff6fb5', up: '#4be0a8', down: '#ff6b81', c1: '#a374ff', c2: '#ff6fb5', c3: '#4be0a8', c4: '#ffd166', c5: '#5ec8ff', c6: '#3b3157' } },
   gilded: { ...base, name: 'Gilded', mode: 'dark', headingFont: 'cinzel', colors: { bg: '#0b0b0b', surface: '#151412', surface2: '#1f1d19', border: '#3a3326', text: '#f3ead6', muted: '#a89b7c', accent: '#d4af37', accent2: '#e8d48b', up: '#7fd18b', down: '#e06c5f', c1: '#d4af37', c2: '#e8d48b', c3: '#7fd18b', c4: '#b0855b', c5: '#8fb3d9', c6: '#3a3326' } },
   retro: { ...base, name: 'Retro Terminal', mode: 'dark', font: 'vt323', headingFont: 'pixel', fontSize: 18, radius: 0, cardStyle: 'bordered', shadow: 'none', colors: { bg: '#050805', surface: '#0a110a', surface2: '#112011', border: '#1f4d1f', text: '#7dff7d', muted: '#3fae3f', accent: '#b6ff4a', accent2: '#4affd2', up: '#7dff7d', down: '#ff5a5a', c1: '#7dff7d', c2: '#b6ff4a', c3: '#4affd2', c4: '#ffd84a', c5: '#ff9a4a', c6: '#1f4d1f' } },
+  warfront: { ...base, name: 'Warfront', mode: 'dark', fx: 'warfront', font: 'system', headingFont: 'oswald', radius: 4, cardStyle: 'warfront', shadow: 'strong', colors: { bg: '#0c0807', surface: '#17100e', surface2: '#241815', border: '#4a2a20', text: '#efe3d3', muted: '#a8907c', accent: '#d8462a', accent2: '#e8a95a', up: '#8fc46a', down: '#ff5a4a', c1: '#d8462a', c2: '#e8a95a', c3: '#8fc46a', c4: '#c9b48a', c5: '#7fa3c4', c6: '#4a2a20' } },
   snow: { ...base, name: 'Ultimate Snow', mode: 'light', cardStyle: 'flat', shadow: 'none', colors: { bg: '#ffffff', surface: '#f7f7f8', surface2: '#ececef', border: '#e2e2e6', text: '#111111', muted: '#6b6b72', accent: '#111111', accent2: '#7a7a85', up: '#0f8a4f', down: '#c62a2a', c1: '#111111', c2: '#5c5c66', c3: '#9a9aa3', c4: '#0f8a4f', c5: '#c62a2a', c6: '#d9d9de' } },
 };
 
@@ -101,5 +106,7 @@ export function applyTheme(t) {
   root.dataset.mode = t.mode;
   root.dataset.card = t.cardStyle;
   root.dataset.anim = t.animations ? 'on' : 'off';
+  root.dataset.fx = t.fx || 'none';
+  setFx(t.fx, t.animations, t.colors.accent);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.colors.bg);
 }

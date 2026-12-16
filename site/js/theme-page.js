@@ -53,8 +53,9 @@ export function renderTheme(el) {
         <label>Text size <span class="range"><input type="range" min="12" max="20" step="1" data-key="fontSize" value="${theme.fontSize}"><output>${theme.fontSize}px</output></span></label>
         <label>Corner roundness <span class="range"><input type="range" min="0" max="24" step="1" data-key="radius" value="${theme.radius}"><output>${theme.radius}px</output></span></label>
         <label>Spacing ${select('density', [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']])}</label>
-        <label>Card style ${select('cardStyle', [['bordered', 'Bordered'], ['flat', 'Flat'], ['raised', 'Raised'], ['glass', 'Glass'], ['outline', 'Outline only']])}</label>
+        <label>Card style ${select('cardStyle', [['bordered', 'Bordered'], ['flat', 'Flat'], ['raised', 'Raised'], ['glass', 'Glass'], ['warfront', 'Battle-worn'], ['outline', 'Outline only']])}</label>
         <label>Shadows ${select('shadow', [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']])}</label>
+        <label>Background ${select('fx', [['none', 'Plain'], ['warfront', 'Warfront (animated)']])}</label>
         <label class="switch"><input type="checkbox" data-key="animations" ${theme.animations ? 'checked' : ''}><span></span> Animations</label>
       </div>
     </section>

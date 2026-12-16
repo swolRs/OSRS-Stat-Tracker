@@ -457,3 +457,25 @@ a.wiki:hover, a.wiki:focus-visible { color: var(--accent2); text-decoration: und
   .news-item { grid-template-columns: 84px 1fr; gap: .65rem; }
   .news-thumb { width: 84px; }
 }
+
+/* Animated backgrounds (js/fx.js) */
+.fx-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg); }
+.fx-layer canvas { width: 100%; height: 100%; display: block; }
+.fx-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.65) 100%); }
+html[data-fx="warfront"] { background: var(--bg); }
+html[data-fx="warfront"] body { background: transparent; }
+html[data-fx="warfront"] .topbar { background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-fx="warfront"] .nav { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+html[data-fx="warfront"] .card { background: color-mix(in srgb, var(--surface) 80%, transparent); }
+
+/* "Battle-worn" cards: smoked glass, rusted edge, stencilled headings */
+[data-card="warfront"] .card {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface2) 82%, transparent), color-mix(in srgb, var(--surface) 80%, transparent));
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-top: 2px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,180,.04);
+}
+[data-card="warfront"] h1, [data-card="warfront"] h2, [data-card="warfront"] .brand { text-transform: uppercase; letter-spacing: .06em; }
+[data-card="warfront"] h1 { text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+[data-card="warfront"] .nav a.active { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-card="warfront"] .btn { text-transform: uppercase; letter-spacing: .05em; }
