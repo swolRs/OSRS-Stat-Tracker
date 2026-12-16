@@ -55,7 +55,7 @@ export function renderTheme(el) {
         <label>Spacing ${select('density', [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']])}</label>
         <label>Card style ${select('cardStyle', [['bordered', 'Bordered'], ['flat', 'Flat'], ['raised', 'Raised'], ['glass', 'Glass'], ['warfront', 'Battle-worn'], ['outline', 'Outline only']])}</label>
         <label>Shadows ${select('shadow', [['none', 'None'], ['soft', 'Soft'], ['strong', 'Strong']])}</label>
-        <label>Background ${select('fx', [['none', 'Plain'], ['warfront', 'Warfront (animated)']])}</label>
+        <label>Background ${select('fx', [['none', 'Plain'], ['warfront', 'Warfront: burning city (animated)'], ['concrete', 'Bunker: broken concrete (animated)']])}</label>
         <label class="switch"><input type="checkbox" data-key="animations" ${theme.animations ? 'checked' : ''}><span></span> Animations</label>
       </div>
     </section>

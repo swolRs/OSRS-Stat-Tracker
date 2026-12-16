@@ -462,11 +462,11 @@ a.wiki:hover, a.wiki:focus-visible { color: var(--accent2); text-decoration: und
 .fx-layer { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg); }
 .fx-layer canvas { width: 100%; height: 100%; display: block; }
 .fx-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0,0,0,.65) 100%); }
-html[data-fx="warfront"] { background: var(--bg); }
-html[data-fx="warfront"] body { background: transparent; }
-html[data-fx="warfront"] .topbar { background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-html[data-fx="warfront"] .nav { background: color-mix(in srgb, var(--bg) 70%, transparent); }
-html[data-fx="warfront"] .card { background: color-mix(in srgb, var(--surface) 80%, transparent); }
+html:is([data-fx="warfront"],[data-fx="concrete"]) { background: var(--bg); }
+html:is([data-fx="warfront"],[data-fx="concrete"]) body { background: transparent; }
+html:is([data-fx="warfront"],[data-fx="concrete"]) .topbar { background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html:is([data-fx="warfront"],[data-fx="concrete"]) .nav { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+html:is([data-fx="warfront"],[data-fx="concrete"]) .card { background: color-mix(in srgb, var(--surface) 80%, transparent); }
 
 /* "Battle-worn" cards: smoked glass, rusted edge, stencilled headings */
 [data-card="warfront"] .card {

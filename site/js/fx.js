@@ -1,5 +1,9 @@
-// Animated page backgrounds. "warfront": a burning, ruined skyline at dusk with
-// drifting smoke, rising embers, searchlights, distant flashes and film grain.
+// Animated page backgrounds.
+//  "warfront": a burning, ruined skyline at dusk with drifting smoke, rising
+//    embers, searchlights, distant flashes and film grain.
+//  "concrete": a cracked, shot-up concrete bunker wall with exposed rebar and
+//    water stains, with ash and dying embers drifting down and grit
+//    trickling from the cracks.
 // One fixed canvas behind the page, drawn at low resolution and ~30 fps, paused
 // when the tab is hidden; a single still frame when animations are off or the
 // device asks for reduced motion.
@@ -7,20 +11,20 @@
 let state = null;
 
 export function setFx(name, animate = true, accent = null) {
-  const want = name === 'warfront' ? 'warfront' : null;
+  const want = SCENES[name] ? name : null;
   if (!want || document.body?.classList.contains('map-page')) { stop(); return; }
+  if (state && state.scene !== want) stop();
   const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const moving = animate && !reduce;
   if (state) { state.moving = moving; if (moving) loop(); else drawFrame(performance.now()); }
-  else start(moving);
-  state.canvas.style.filter = tintFilter(accent);
+  else start(moving, want);
+  state.canvas.style.filter = tintFilter(accent, SCENES[want].hue);
 }
 
-// The scene is painted in fire reds (hue ~10°). Rather than repaint it, shift
+// Each scene is painted in warm fire/lamp tones (its `hue`). Rather than repaint it, shift
 // it towards the theme's accent colour with a CSS filter: a blue accent gives
 // a cold blue night, green a toxic haze, a grey accent a black-and-white film.
-const SCENE_HUE = 10;
-export function tintFilter(accent) {
+export function tintFilter(accent, sceneHue = 10) {
   const m = /^#?([0-9a-f]{6})$/i.exec(accent || '');
   if (!m) return '';
   const n = parseInt(m[1], 16);
@@ -31,8 +35,8 @@ export function tintFilter(accent) {
   let h = 0;
   if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   h = (h * 60 + 360) % 360;
-  let rot = ((h - SCENE_HUE + 540) % 360) - 180;
-  if (Math.abs(rot) < 6) rot = 0;
+  let rot = ((h - sceneHue + 540) % 360) - 180;
+  if (Math.abs(rot) < 6 || sat < 0.05) rot = 0;
   const satAmt = Math.min(1.2, Math.max(0, sat / 0.68));
   const parts = [];
   if (rot) parts.push(`hue-rotate(${Math.round(rot)}deg)`);
@@ -49,7 +53,7 @@ function stop() {
   state = null;
 }
 
-function start(moving) {
+function start(moving, scene) {
   const wrap = document.createElement('div');
   wrap.className = 'fx-layer';
   wrap.setAttribute('aria-hidden', 'true');
@@ -60,7 +64,7 @@ function start(moving) {
   wrap.appendChild(vignette);
   document.body.prepend(wrap);
 
-  state = { wrap, canvas, ctx: canvas.getContext('2d'), moving, raf: 0, last: 0, t0: performance.now() };
+  state = { scene, wrap, canvas, ctx: canvas.getContext('2d'), moving, raf: 0, last: 0, t0: performance.now() };
   state.onResize = () => { build(); drawFrame(performance.now()); };
   state.onVis = () => { if (document.hidden) cancelAnimationFrame(state.raf); else if (state.moving) loop(); };
   window.addEventListener('resize', state.onResize);
@@ -84,18 +88,24 @@ function off(w, h) {
 function build() {
   const vw = window.innerWidth, vh = window.innerHeight;
   // Soft scene, so a low-res buffer upscaled by CSS is fine and cheap.
-  const scale = Math.min(1, 900 / vw, 900 / vh) * Math.min(window.devicePixelRatio || 1, 1.25);
+  const sharp = SCENES[state.scene].sharp;
+  const cap = sharp ? 1100 : 900;
+  const scale = Math.min(1, cap / vw, cap / vh) * Math.min(window.devicePixelRatio || 1, sharp ? 1.5 : 1.25);
   const W = Math.round(vw * scale), H = Math.round(vh * scale);
   const { canvas } = state;
   canvas.width = W; canvas.height = H;
   state.W = W; state.H = H;
+  state.grain = [0, 1, 2, 3].map((i) => grainTile(128, i));
+  SCENES[state.scene].build(W, H);
+}
+
+function warBuild(W, H) {
   state.horizon = H * 0.84;
 
   state.sky = skyLayer(W, H);
   state.far = skyline(W, H, 11, H * 0.80, H * 0.17, '#2a120d', 0.5);
   state.near = skyline(W, H, 7, H * 0.88, H * 0.22, '#060303', 1);
   state.smoke = [smokeSprite(260, 3), smokeSprite(260, 9), smokeSprite(260, 21)];
-  state.grain = [0, 1, 2, 3].map((i) => grainTile(128, i));
 
   const r = rng(42);
   const n = Math.round(Math.min(70, (W * H) / 6000));
@@ -236,7 +246,7 @@ function loop() {
   state.raf = requestAnimationFrame(tick);
 }
 
-function step(dt) {
+function warStep(dt) {
   const { W, H, rand: r } = state;
   for (const p of state.puffs) {
     p.x += p.v * dt;
@@ -253,9 +263,16 @@ function step(dt) {
   if (f.next <= 0) { f.t = 1; f.x = W * (0.1 + r() * 0.8); f.next = 3 + r() * 7; }
 }
 
+function step(dt) { SCENES[state.scene].step(dt); }
+
 function drawFrame(now) {
-  const { ctx: g, W, H } = state;
-  const t = (now - state.t0) / 1000;
+  // rAF timestamps can be a hair earlier than t0 on the first frame.
+  const t = Math.max(0, (now - state.t0) / 1000);
+  SCENES[state.scene].draw(state.ctx, state.W, state.H, t);
+  filmGrain(state.ctx, state.W, state.H, t);
+}
+
+function warDraw(g, W, H, t) {
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
   g.drawImage(state.sky, 0, 0);
@@ -321,7 +338,10 @@ function drawFrame(now) {
   }
   g.globalCompositeOperation = 'source-over';
 
-  // Film grain and a faint projector flicker.
+}
+
+// Film grain and a faint projector flicker, shared by every scene.
+function filmGrain(g, W, H, t) {
   g.globalAlpha = 0.07;
   g.globalCompositeOperation = 'overlay';
   const tile = state.grain[Math.floor(t * 24) % state.grain.length];
@@ -333,3 +353,237 @@ function drawFrame(now) {
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
   g.globalAlpha = 1;
 }
+
+// ---------------------------------------------------------------- concrete
+
+// Smooth value noise, a few octaves, for the concrete surface.
+function valueNoise(W, H, seed, cell) {
+  const r = rng(seed);
+  const gw = Math.ceil(W / cell) + 2, gh = Math.ceil(H / cell) + 2;
+  const grid = new Float32Array(gw * gh).map(() => r());
+  const out = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const gy = y / cell, y0 = Math.floor(gy), fy = gy - y0, sy = fy * fy * (3 - 2 * fy);
+    for (let x = 0; x < W; x++) {
+      const gx = x / cell, x0 = Math.floor(gx), fx = gx - x0, sx = fx * fx * (3 - 2 * fx);
+      const i = y0 * gw + x0;
+      const a = grid[i] + (grid[i + 1] - grid[i]) * sx;
+      const b = grid[i + gw] + (grid[i + gw + 1] - grid[i + gw]) * sx;
+      out[y * W + x] = a + (b - a) * sy;
+    }
+  }
+  return out;
+}
+
+function concreteBuild(W, H) {
+  const u = Math.max(W, H) / 900; // size unit
+  const r = rng(77);
+  const c = off(W, H), g = c.getContext('2d');
+
+  // Surface: mottled grey with fine pitting.
+  const n1 = valueNoise(W, H, 1, 90 * u), n2 = valueNoise(W, H, 2, 22 * u), n3 = valueNoise(W, H, 3, 5 * u);
+  const img = g.createImageData(W, H), d = img.data, pr = rng(5);
+  for (let i = 0, p = 0; i < W * H; i++, p += 4) {
+    let v = 0.45 * n1[i] + 0.3 * n2[i] + 0.25 * n3[i];
+    v = 34 + Math.pow(v, 1.4) * 95 + (pr() - 0.5) * 10;
+    if (pr() < 0.015) v -= 22 + pr() * 22; // air pockets
+    d[p] = v + 3; d[p + 1] = v + 2; d[p + 2] = v; d[p + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+
+  // Form-work panels: seams and tie holes.
+  const pw = 230 * u, ph = 150 * u;
+  g.strokeStyle = 'rgba(15,12,10,0.55)'; g.lineWidth = Math.max(1, 1.6 * u);
+  for (let y = ph * 0.6; y < H; y += ph) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (r() - 0.5) * 3 * u); g.stroke(); }
+  for (let x = pw * 0.4; x < W; x += pw) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 3 * u, H); g.stroke(); }
+  for (let y = ph * 0.6 + ph * 0.25; y < H; y += ph * 0.5) for (let x = pw * 0.4 + pw * 0.25; x < W; x += pw * 0.5) {
+    g.fillStyle = 'rgba(10,8,7,0.7)'; g.beginPath(); g.arc(x, y, 3.2 * u, 0, 6.29); g.fill();
+    g.fillStyle = 'rgba(140,90,50,0.25)'; g.beginPath(); g.arc(x, y + 5 * u, 2.5 * u, 0, 6.29); g.fill();
+  }
+
+  // Water and rust stains running down from the seams.
+  for (let i = 0; i < 18; i++) {
+    const x0 = r() * W, y = r() * H * 0.7, h = (80 + r() * 260) * u;
+    const rust = r() < 0.35;
+    const lg = g.createLinearGradient(0, y, 0, y + h);
+    lg.addColorStop(0, rust ? 'rgba(105,55,28,0.22)' : 'rgba(8,7,6,0.22)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.strokeStyle = lg; g.lineCap = 'round';
+    // a bundle of thin drips of different lengths
+    for (let k = 0, n = 4 + Math.floor(r() * 8); k < n; k++) {
+      const x = x0 + (r() - 0.5) * 24 * u, hh = h * (0.3 + r() * 0.7);
+      g.lineWidth = (1 + r() * 4) * u;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3 * u, y + hh); g.stroke();
+    }
+  }
+
+  // Broken-away chunks with rebar showing.
+  for (let i = 0; i < 3; i++) {
+    const cx = W * (0.12 + r() * 0.76), cy = H * (0.15 + r() * 0.7), rad = (30 + r() * 50) * u;
+    const pts = [];
+    let k = 0.8;
+    for (let a = 0; a < 6.2; a += 0.1 + r() * 0.15) { k = Math.min(1.1, Math.max(0.55, k + (r() - 0.5) * 0.22)); const j = r() < 0.15 ? 0.85 : 1; pts.push([cx + Math.cos(a) * rad * k * j * 1.25, cy + Math.sin(a) * rad * k * j * 0.85]); }
+    // spalled halo: outer skin flaked off around the hole
+    { g.beginPath(); pts.forEach(([x, y], k) => { const ex = cx + (x - cx) * (1.35 + r() * 0.25), ey = cy + (y - cy) * (1.35 + r() * 0.25); k ? g.lineTo(ex, ey) : g.moveTo(ex, ey); }); g.closePath();
+      g.fillStyle = 'rgba(120,115,108,0.22)'; g.fill(); g.strokeStyle = 'rgba(20,18,16,0.45)'; g.lineWidth = u; g.stroke(); }
+    const path = () => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+    // recess
+    path(); g.fillStyle = '#1b1715'; g.fill();
+    g.save(); path(); g.clip();
+    const rg = g.createRadialGradient(cx, cy - rad * 0.3, 0, cx, cy, rad * 1.1);
+    rg.addColorStop(0, 'rgba(70,62,55,0.6)'); rg.addColorStop(1, 'rgba(0,0,0,0.6)');
+    g.fillStyle = rg; g.fillRect(cx - rad * 1.2, cy - rad * 1.2, rad * 2.4, rad * 2.4);
+    // aggregate stones
+    for (let q = 0; q < 70; q++) { const v = 60 + r() * 45; g.fillStyle = `rgba(${v},${v - 3},${v - 6},0.45)`; g.beginPath(); g.ellipse(cx + (r() - 0.5) * rad * 2.4, cy + (r() - 0.5) * rad * 1.8, (0.8 + r() * 2.2) * u, (0.6 + r() * 1.6) * u, r() * 3, 0, 6.29); g.fill(); }
+    // rebar: two bars, rusty, with ridges
+    const bars = 1 + Math.floor(r() * 2);
+    for (let b = 0; b < bars; b++) {
+      g.lineCap = 'round';
+      const vert = b === 1, o = (r() - 0.5) * rad * 0.8;
+      // a bar that bows and is bent where the blast hit it
+      const a = vert ? [cx + o, cy - rad * 1.4] : [cx - rad * 1.6, cy + o];
+      const m = vert ? [cx + o + (r() - 0.5) * rad * 0.6, cy + (r() - 0.5) * rad * 0.4] : [cx + (r() - 0.5) * rad * 0.4, cy + o + (r() - 0.3) * rad * 0.5];
+      const e = vert ? [cx + o + (r() - 0.5) * 8 * u, cy + rad * 1.4] : [cx + rad * 1.6, cy + o + (r() - 0.5) * 8 * u];
+      const line = (dx, dy) => { g.beginPath(); g.moveTo(a[0] + dx, a[1] + dy); g.quadraticCurveTo(m[0] + dx, m[1] + dy, e[0] + dx, e[1] + dy); g.stroke(); };
+      g.strokeStyle = 'rgba(0,0,0,0.65)'; g.lineWidth = 6 * u; line(3 * u, 4 * u);
+      g.strokeStyle = '#4e2c1a'; g.lineWidth = 4.5 * u; line(0, 0);
+      g.strokeStyle = 'rgba(175,100,55,0.55)'; g.lineWidth = 1.3 * u; line(-u, -u);
+      g.setLineDash([1.2 * u, 3 * u]); g.strokeStyle = 'rgba(20,10,5,0.6)'; g.lineWidth = 4 * u; line(0, 0); g.setLineDash([]);
+    }
+    g.restore();
+    // chipped lip: light edge on the bottom, dark on top
+    path(); g.lineWidth = 2 * u; g.strokeStyle = 'rgba(150,140,128,0.35)'; g.stroke();
+  }
+
+  // Cracks: branching random walks, dark line with a lit edge.
+  const crack = (x, y, ang, len, w, depth) => {
+    const pts = [[x, y]], base = ang;
+    for (let i = 0; i < len; i++) {
+      ang = base + (ang - base) * 0.6 + (r() - 0.5) * 1.6; // zig-zag around a heading
+      const st = (2 + r() * 4) * u;
+      x += Math.cos(ang) * st; y += Math.sin(ang) * st; pts.push([x, y]);
+    }
+    g.lineJoin = 'miter'; g.lineCap = 'round';
+    for (let k = 1; k < pts.length; k++) {
+      const taper = w * (1 - (k / pts.length) * 0.85);
+      const [ax, ay] = pts[k - 1], [bx, by] = pts[k];
+      g.strokeStyle = 'rgba(150,145,135,0.22)'; g.lineWidth = taper * u; g.beginPath(); g.moveTo(ax + u, ay + u); g.lineTo(bx + u, by + u); g.stroke();
+      g.strokeStyle = 'rgba(6,5,4,0.9)'; g.lineWidth = taper * u; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    }
+    if (depth < 3) for (let k = 0; k < 3; k++) if (r() < 0.55) { const at = Math.floor(r() * pts.length * 0.8); const [bx, by] = pts[at]; crack(bx, by, base + (r() < 0.5 ? 1 : -1) * (0.4 + r() * 0.8), len * 0.45, w * (1 - at / pts.length) * 0.7, depth + 1); }
+    return pts;
+  };
+  state.cracks = [];
+  for (let i = 0; i < 6; i++) state.cracks.push(crack(r() * W, r() * H, r() * 6.28, 40 + r() * 70, 1.6 + r() * 1.2, 0));
+
+  // Bullet holes: dark core, chipped light ring, little radial cracks.
+  const holes = Array.from({ length: 22 }, () => [r() * W, r() * H]);
+  // a few clusters
+  for (let k = 0; k < 3; k++) { const hx = r() * W, hy = r() * H; for (let j = 0; j < 6; j++) holes.push([hx + (r() - 0.5) * 90 * u, hy + (r() - 0.5) * 70 * u]); }
+  for (const [x, y] of holes) {
+    const s = (2.5 + r() * 3) * u;
+    g.fillStyle = 'rgba(150,145,135,0.2)'; g.beginPath(); for (let a = 0; a < 6.28; a += 0.5) { const q = s * (1.6 + r() * 1.1); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(10,8,7,0.6)'; g.lineWidth = 0.8 * u;
+    for (let a = r() * 6.28, e = a + 6.28; a < e; a += 1.4 + r() * 1.6) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s * (1.6 + r() * 1.6), y + Math.sin(a) * s * (1.6 + r() * 1.6)); g.stroke(); }
+    const rg = g.createRadialGradient(x, y, 0, x, y, s * 1.3);
+    rg.addColorStop(0, '#050404'); rg.addColorStop(0.7, '#14110f'); rg.addColorStop(1, 'rgba(20,17,15,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, s * 1.3, 0, 6.29); g.fill();
+  }
+
+  // Grime: darker at the floor and in the corners.
+  const lg = g.createLinearGradient(0, 0, 0, H);
+  lg.addColorStop(0, 'rgba(0,0,0,0.35)'); lg.addColorStop(0.5, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+
+  state.wall = c;
+  const n = Math.round(Math.min(110, (W * H) / 4000));
+  state.ash = Array.from({ length: n }, () => ashFlake(r, W, H, u, true));
+  state.embers = Array.from({ length: Math.round(n / 6) }, () => fallingEmber(r, W, H, u, true));
+  state.grit = [];
+  state.gritNext = 1;
+  state.u = u;
+  state.rand = r;
+}
+
+// Ash: small irregular grey flakes that tumble and drift down slowly.
+function ashFlake(r, W, H, u, scatter) {
+  const pts = [];
+  for (let a = 0; a < 6.28; a += 0.9 + r() * 0.8) pts.push([Math.cos(a) * (0.5 + r() * 0.6), Math.sin(a) * (0.5 + r() * 0.6)]);
+  const v = 95 + r() * 90;
+  return {
+    x: r() * W, y: scatter ? r() * H : -10 - r() * 40, s: (1.2 + r() * 2.6) * u,
+    vy: (9 + r() * 16) * u, sway: (6 + r() * 14) * u, ph: r() * 6.28, f: 0.4 + r() * 0.9,
+    rot: r() * 6.28, spin: (r() - 0.5) * 2.5, pts, col: `rgba(${v},${v - 4},${v - 8},${0.35 + r() * 0.4})`,
+  };
+}
+
+// Embers: hot flecks carried down with the ash, glowing and slowly dying.
+function fallingEmber(r, W, H, u, scatter) {
+  return {
+    x: r() * W, y: scatter ? r() * H : -10 - r() * 60, s: (0.8 + r() * 1.4) * u,
+    vy: (7 + r() * 12) * u, sway: (8 + r() * 16) * u, ph: r() * 6.28, f: 0.5 + r(),
+    heat: 0.6 + r() * 0.4, cool: 0.02 + r() * 0.05, hot: r(),
+  };
+}
+
+function concreteStep(dt) {
+  const { W, H, rand: r, u } = state;
+  for (let i = 0; i < state.ash.length; i++) {
+    const a = state.ash[i];
+    a.ph += a.f * dt; a.rot += a.spin * dt;
+    a.y += a.vy * dt * (0.7 + 0.3 * Math.sin(a.ph * 0.7));
+    a.x += (Math.sin(a.ph) * a.sway + 4 * u) * dt;
+    if (a.y > H + 10 || a.x > W + 10) state.ash[i] = ashFlake(r, W, H, u, false);
+  }
+  for (let i = 0; i < state.embers.length; i++) {
+    const e = state.embers[i];
+    e.ph += e.f * dt; e.heat -= e.cool * dt;
+    e.y += e.vy * dt; e.x += (Math.sin(e.ph) * e.sway + 4 * u) * dt;
+    if (e.y > H + 10 || e.heat <= 0 || e.x > W + 10) state.embers[i] = fallingEmber(r, W, H, u, false);
+  }
+  // Grit trickling out of a crack every few seconds.
+  state.gritNext -= dt;
+  if (state.gritNext <= 0 && state.cracks.length) {
+    const c = state.cracks[Math.floor(r() * state.cracks.length)], [x, y] = c[Math.floor(r() * c.length)];
+    for (let k = 0; k < 10 + r() * 14; k++) state.grit.push({ x: x + (r() - 0.5) * 4 * u, y, vx: (r() - 0.5) * 8 * u, vy: r() * 10 * u, delay: k * 0.04, s: (0.6 + r()) * u });
+    state.gritNext = 2 + r() * 5;
+  }
+  state.grit = state.grit.filter((p) => {
+    if (p.delay > 0) { p.delay -= dt; return true; }
+    p.vy += 300 * u * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    return p.y < H + 5;
+  });
+}
+
+function concreteDraw(g, W, H, t) {
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  g.drawImage(state.wall, 0, 0);
+  g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(0, 0, W, H);
+
+  // Ash.
+  for (const a of state.ash) {
+    g.save(); g.translate(a.x, a.y); g.rotate(a.rot);
+    g.scale(a.s, a.s * (0.45 + 0.55 * Math.abs(Math.cos(a.rot * 0.7)))); // tumbling flake
+    g.fillStyle = a.col;
+    g.beginPath(); a.pts.forEach(([px, py], k) => (k ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  // Embers.
+  g.globalCompositeOperation = 'lighter';
+  for (const e of state.embers) {
+    const a = Math.max(0, e.heat) * (0.6 + 0.4 * Math.sin(e.ph * 4 + e.hot * 6));
+    g.fillStyle = `rgba(255,${110 + Math.round(e.hot * 80)},40,${0.9 * a})`;
+    g.beginPath(); g.arc(e.x, e.y, e.s, 0, 6.29); g.fill();
+    g.fillStyle = `rgba(255,80,20,${0.2 * a})`;
+    g.beginPath(); g.arc(e.x, e.y, e.s * 4, 0, 6.29); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  g.fillStyle = 'rgba(150,135,115,0.8)';
+  for (const p of state.grit) if (p.delay <= 0) g.fillRect(p.x, p.y, p.s, p.s * 1.6);
+}
+
+const SCENES = {
+  warfront: { build: warBuild, step: warStep, draw: warDraw, hue: 10 },
+  concrete: { build: concreteBuild, step: concreteStep, draw: concreteDraw, sharp: true, hue: 22 },
+};
