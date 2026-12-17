@@ -1,7 +1,48 @@
 {
- "fetched": "2026-12-17T12:52:43.986Z",
+ "fetched": "2026-12-17T18:58:28.909Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
+  {
+   "id": "https://secure.runescape.com/m=news/membership-weekend-new-and-returning-players",
+   "title": "Membership Weekend: New and Returning Players",
+   "link": "https://secure.runescape.com/m=news/membership-weekend-new-and-returning-players?oldschool=1",
+   "date": "2026-12-17T00:00:00.000Z",
+   "category": "Community",
+   "description": "We’re giving new and returning characters free access to membership content!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/NewFWNewsThumb.png"
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses",
+   "title": "Dungeons of Gielinor: Rewards and Bosses",
+   "link": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses?oldschool=1",
+   "date": "2026-12-17T00:00:00.000Z",
+   "category": "Dev Blogs",
+   "description": "Check out what’s coming with Dungeons of Gielinor, and help us shape the rewards waiting inside!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/dgthumb.png",
+   "wiki": {
+    "title": "Update:Dungeons of Gielinor: Rewards and Bosses",
+    "url": "https://oldschool.runescape.wiki/w/Update%3ADungeons_of_Gielinor%3A_Rewards_and_Bosses",
+    "sections": [
+     "Dungeons of Gielinor: Bosses & Rewards",
+     "Meet The Boss Kroakar",
+     "Ripgut",
+     "Mire Lord",
+     "Salarin the Twisted",
+     "Grumm",
+     "King Horror",
+     "Necromancer Morvain",
+     "Gemstone Dragons",
+     "Creature Comforts"
+    ],
+    "intro": "Check out what’s coming with Dungeons of Gielinor, and help us shape the rewards waiting inside!",
+    "points": [
+     "Shorten the wall beast animation so it spends less time attached to your head.",
+     "Make areas containing Swamp gas clearly visible by adding Gas clouds within the caves, giving you a bit more time to react before it blows you and your candle to bits.",
+     "Tweak the existing scaling explosion damage calculation to make it less punishing for lower-level players, and stop it from interrupting your movement.",
+     "Completion of Goblin Diplomacy"
+    ]
+   }
+  },
   {
    "id": "https://secure.runescape.com/m=news/christmas-2026--native-mobile-ge-notifications",
    "title": "Christmas 2026 & Native Mobile GE Notifications",
@@ -34,15 +75,6 @@
      "The floor in Ocellus Phase Four will now correctly destroy the floor within Practice Mode when you skip phases."
     ]
    }
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses",
-   "title": "Dungeons of Gielinor: Rewards and Bosses",
-   "link": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses?oldschool=1",
-   "date": "2026-12-17T00:00:00.000Z",
-   "category": "Dev Blogs",
-   "description": "Check out what’s coming with Dungeons of Gielinor, and help us shape the rewards waiting inside!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/dgthumb.png"
   },
   {
    "id": "https://secure.runescape.com/m=news/community-spotlight-gothosrs",
@@ -308,29 +340,6 @@
    "category": "Game Updates",
    "description": "The Graveyard, a new Master tier quest that continues Olaf's story, is here! Plus, a new Agility Course with a hybrid intensity pattern awaits those who answer",
    "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-25/thumb.png"
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/gielinor-gazette---november-2026",
-   "title": "Gielinor Gazette - November 2026",
-   "link": "https://secure.runescape.com/m=news/gielinor-gazette---november-2026?oldschool=1",
-   "date": "2026-11-20T00:00:00.000Z",
-   "category": "Community",
-   "description": "The Gielinor Gazette is back with a brand new format and a monthly video to boot!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-20/thumb.png",
-   "wiki": {
-    "title": "Update:Gielinor Gazette - November 2026",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AGielinor_Gazette_-_November_2026",
-    "sections": [
-     "OSRS Monthly Video",
-     "Status Updates",
-     "Words From the Team"
-    ],
-    "intro": "The Gielinor Gazette is back with a renewed focus and consistent format. From now on, we'll use the Gazette every month to share our OSRS Monthly video, give status updates on various long-term or long-standing projects. We'll also include at least one small article or discussion from the team about what they've been up to recently, fun thoughts or musings on Old School generally, or even just…",
-    "points": [
-     "Apply Rondache’s UX to the Dragonfire Shield - we want to do this and very likely will, but have no fixed ETA for this at the moment.",
-     "Make the Mokhaiotil Cloth tradeable, similar to the Araxyte Fang - we will be doing this, but don’t have a clear delivery date yet."
-    ]
-   }
   }
  ]
 }
