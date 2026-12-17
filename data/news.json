@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-17T05:41:47.084Z",
+ "fetched": "2026-12-17T12:52:43.986Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -34,6 +34,15 @@
      "The floor in Ocellus Phase Four will now correctly destroy the floor within Practice Mode when you skip phases."
     ]
    }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses",
+   "title": "Dungeons of Gielinor: Rewards and Bosses",
+   "link": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses?oldschool=1",
+   "date": "2026-12-17T00:00:00.000Z",
+   "category": "Dev Blogs",
+   "description": "Check out what’s coming with Dungeons of Gielinor, and help us shape the rewards waiting inside!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/dgthumb.png"
   },
   {
    "id": "https://secure.runescape.com/m=news/community-spotlight-gothosrs",
@@ -320,40 +329,6 @@
     "points": [
      "Apply Rondache’s UX to the Dragonfire Shield - we want to do this and very likely will, but have no fixed ETA for this at the moment.",
      "Make the Mokhaiotil Cloth tradeable, similar to the Araxyte Fang - we will be doing this, but don’t have a clear delivery date yet."
-    ]
-   }
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/quest-month-week-3--tfa-practice-mode",
-   "title": "Quest Month Week 3 & TFA Practice Mode",
-   "link": "https://secure.runescape.com/m=news/quest-month-week-3--tfa-practice-mode?oldschool=1",
-   "date": "2026-11-18T00:00:00.000Z",
-   "category": "Game Updates",
-   "description": "As we move into the third week of Quest Month, two more fresh adventures await, along with handy new rewards to unlock!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-17/thm.png",
-   "wiki": {
-    "title": "Update:Quest Month Week 3 & TFA Practice Mode",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AQuest_Month_Week_3_%26_TFA_Practice_Mode",
-    "sections": [
-     "Blog Update - November 18th 13:55pm UTC",
-     "Changelog - November 18th",
-     "Quest Month Week Three",
-     "The Fractured Archive Tweaks & Practice Mode",
-     "Hardcore Worlds",
-     "Mobile & Client",
-     "Other Changes",
-     "Q&A Livestreams",
-     "Jagex Account Migration",
-     "Player Support and Anti-Cheating Statistics"
-    ],
-    "intro": "",
-    "points": [
-     "Two more surprise quests have been added as we enter the third week of Quest Month!",
-     "Reverted last week’s 10% HP increase for duo scales. The base unique chance has been further adjusted from 1 in 16 to 1 in 17 to compensate. Check out the main blog for a little more information.",
-     "Practice Mode is now available! Use it to practise unlocked encounters, retry after wipes and skip phases, without affecting normal-mode records or earning loot.",
-     "Fixed an issue where some special attacks (including the Crimson kisten and Dragon claws) could deal incorrect damage to Ezekiel while he was stunned.",
-     "Venator bow attacks that bounce between Dagon’hai now consume only one buff per shot.",
-     "Alliance Log records in the lobby now update consistently when new personal or global best times are set."
     ]
    }
   }
