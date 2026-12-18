@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-18T12:32:29.811Z",
+ "fetched": "2026-12-18T18:49:23.437Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -65,37 +65,13 @@
    }
   },
   {
-   "id": "https://secure.runescape.com/m=news/christmas-2026--native-mobile-ge-notifications",
-   "title": "Christmas 2026 & Native Mobile GE Notifications",
-   "link": "https://secure.runescape.com/m=news/christmas-2026--native-mobile-ge-notifications?oldschool=1",
+   "id": "https://secure.runescape.com/m=news/christmas-2026-and-native-mobile-ge-notifications",
+   "title": "Christmas 2026 and Native Mobile GE Notifications",
+   "link": "https://secure.runescape.com/m=news/christmas-2026-and-native-mobile-ge-notifications?oldschool=1",
    "date": "2026-12-16T00:00:00.000Z",
    "category": "Game Updates",
    "description": "We’re bringing this year to a close with our next Christmas Event!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-16/Thumb-Xmas.jpg",
-   "wiki": {
-    "title": "Update:Christmas 2026 & Native Mobile GE Notifications",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AChristmas_2026_%26_Native_Mobile_GE_Notifications",
-    "sections": [
-     "Changelog - December 16th",
-     "Christmas Event 2026",
-     "Grand Exchange Mobile Native Notifications",
-     "Hardcore Worlds Grouping Rota",
-     "Other Changes",
-     "Christmas Livestream - December 17th",
-     "Organised Chaos: Free-to-Play Castle Wars",
-     "Merch",
-     "PvP World Rota"
-    ],
-    "intro": "We’re bringing this year to a close with our next Christmas Event!",
-    "points": [
-     "Our final seasonal event of the year is out today! Anti-Santa is feeling lonely seeing everyone celebrate Christmas so you help cheer him up and show him the joys of Christmas! This will run until January 13th.",
-     "We’ve added a feature for Mobile that allows you to be notified when your Grand Exchange offers have been bought or sold!",
-     "To help players group up in Hardcore Worlds, we’ve released a weekly rota to broadcast your chance to group up.",
-     "These will launch at the appropriate times per world, relative to each regions timezone: UK/German (UTC), US (PDT), Australia (AEST) and Singapore (BST/BTT/UTC+6).",
-     "Following the Graceful System Rework, the handful of players who missed out on their Marks of Grace refund due to inventory overflow can now claim them by speaking to Grace.",
-     "The floor in Ocellus Phase Four will now correctly destroy the floor within Practice Mode when you skip phases."
-    ]
-   }
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-16/Thumb-Xmas.jpg"
   },
   {
    "id": "https://secure.runescape.com/m=news/community-spotlight-gothosrs",
