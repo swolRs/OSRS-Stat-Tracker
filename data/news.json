@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-18T05:09:01.515Z",
+ "fetched": "2026-12-18T12:32:29.811Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -9,7 +9,28 @@
    "date": "2026-12-17T00:00:00.000Z",
    "category": "Community",
    "description": "We’re giving new and returning characters free access to membership content!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/NewFWNewsThumb.png"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-17/NewFWNewsThumb.png",
+   "wiki": {
+    "title": "Update:Membership Weekend: New and Returning Players",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AMembership_Weekend%3A_New_and_Returning_Players",
+    "sections": [
+     "How It Works",
+     "What’s Waiting For You?",
+     "Never Been A Member?",
+     "Make A Weekend Of It",
+     "Christmas Livestream",
+     "FAQ"
+    ],
+    "intro": "We’re giving new and returning characters free access to membership content!",
+    "points": [
+     "All existing non-member characters and any fresh non-member characters made will be able to access membership worlds for the duration of the offer.",
+     "You’ll simply need to log in to a membership world.",
+     "This isn’t limited to one per Jagex account, so if you fancy trying Hardcore Worlds, an Ironman build or perhaps you want to get some mates together and blitz through a GIM weekend, you can do all three if you wanted!",
+     "When it comes to Hardcore Worlds, you will need to use a fresh character, or a character you have lingering in Death’s Office after a previous membership expired.",
+     "The Cow Boss Brutus complete with hard mode.",
+     "The Blood Moon Rises, the epic finale to the Myreque saga!"
+    ]
+   }
   },
   {
    "id": "https://secure.runescape.com/m=news/dungeons-of-gielinor-rewards-and-bosses",
