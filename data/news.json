@@ -1,7 +1,23 @@
 {
- "fetched": "2026-12-21T05:24:03.627Z",
+ "fetched": "2026-12-21T14:58:24.533Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
+  {
+   "id": "https://secure.runescape.com/m=news/thank-you-for-2026-and-merry-christmas",
+   "title": "Thank You For 2026 and Merry Christmas!",
+   "link": "https://secure.runescape.com/m=news/thank-you-for-2026-and-merry-christmas?oldschool=1",
+   "date": "2026-12-21T00:00:00.000Z",
+   "category": "Community",
+   "description": "Thanks for 2026, merry Christmas and happy new year!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-21/ty.jpg",
+   "wiki": {
+    "title": "Update:Thank You For 2026 and Merry Christmas!",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AThank_You_For_2026_and_Merry_Christmas!",
+    "sections": [],
+    "intro": "No current notices.As we begin to down tools for the holidays, we wanted to share a massive, heartfelt thank you to everybody who has played Old School this year.",
+    "points": []
+   }
+  },
   {
    "id": "https://secure.runescape.com/m=news/membership-weekend-new-and-returning-players",
    "title": "Membership Weekend: New and Returning Players",
@@ -328,15 +344,6 @@
      "Navigate to the opposite side of the machine while the goblin workers add some secret ingredients into the mix. We’ve tried repeatedly to ask them what these ingredients are but to no avail, so we’ll let them keep their secrets."
     ]
    }
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/the-graveyard--quest-month-week-iv",
-   "title": "The Graveyard | Quest Month Week IV",
-   "link": "https://secure.runescape.com/m=news/the-graveyard--quest-month-week-iv?oldschool=1",
-   "date": "2026-11-25T00:00:00.000Z",
-   "category": "Game Updates",
-   "description": "The Graveyard, a new Master tier quest that continues Olaf's story, is here! Plus, a new Agility Course with a hybrid intensity pattern awaits those who answer",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-25/thumb.png"
   }
  ]
 }
