@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-24T08:44:35.720Z",
+ "fetched": "2026-12-24T17:13:54.045Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -17,6 +17,15 @@
     "intro": "As we begin to down tools for the holidays, we wanted to share a massive, heartfelt thank you to everybody who has played Old School this year.",
     "points": []
    }
+  },
+  {
+   "id": "https://secure.runescape.com/m=news/the-official-osrs-podcast-episode-21-with-mod-ash",
+   "title": "The Official OSRS Podcast Episode 21 With Mod Ash",
+   "link": "https://secure.runescape.com/m=news/the-official-osrs-podcast-episode-21-with-mod-ash?oldschool=1",
+   "date": "2026-12-24T00:00:00.000Z",
+   "category": "Community",
+   "description": "Join us for a special unreleased episode of the Podcast with Mod Ash!",
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-24/ashpodnewsthumb.png"
   },
   {
    "id": "https://secure.runescape.com/m=news/membership-weekend-new-and-returning-players",
@@ -335,39 +344,6 @@
    "category": "Community",
    "description": "We're joined by Fray, Agile Tom, Tellacon, Josh Isn't Gaming and Maikeru.",
    "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-23/chunkmanthumb.png"
-  },
-  {
-   "id": "https://secure.runescape.com/m=news/the-chosen-commander---post-quest-activities-poll-blog",
-   "title": "The Chosen Commander - Post-Quest Activities Poll Blog",
-   "link": "https://secure.runescape.com/m=news/the-chosen-commander---post-quest-activities-poll-blog?oldschool=1",
-   "date": "2026-11-27T00:00:00.000Z",
-   "category": "Future Updates",
-   "description": "What lies beyond Zanik's storyline for Dorgesh-Kaan?",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-11-19/thumb.png",
-   "wiki": {
-    "title": "Update:The Chosen Commander - Post-Quest Activities Poll Blog",
-    "url": "https://oldschool.runescape.wiki/w/Update%3AThe_Chosen_Commander_-_Post-Quest_Activities_Poll_Blog",
-    "sections": [
-     "Blog Update - Friday, November 27th",
-     "The Chosen Commander",
-     "The Throne Room",
-     "Campfire Sites",
-     "The Gasworks",
-     "The Infernogizmo 3750 Mk. 2",
-     "The Unstable Device",
-     "The Robust Flask v6",
-     "The Crystal Feather"
-    ],
-    "intro": "We've got another poll blog coming your way, except this one substitutes underwater activities for underground activities!",
-    "points": [
-     "If you have a flask in your inventory, potions in the bank will have a 'Fill-flask' option when right-clicked.",
-     "If you're in the bank interface and have a flask in your inventory, the flask will have a 'Refill' option when right-clicked.",
-     "If you're in the bank interface and have a flask in your inventory, the flask's potion doses can be emptied into the bank directly, as long as you have enough vials in the bank.",
-     "All of the above is also plugged in to the Potion Storage system.",
-     "Fill the Sand Hopper (green) with up to 20 buckets of sand at a time. Note that you’ll lose your bucket, but the crew working the factory have a seemingly endless supply.",
-     "Navigate to the opposite side of the machine while the goblin workers add some secret ingredients into the mix. We’ve tried repeatedly to ask them what these ingredients are but to no avail, so we’ll let them keep their secrets."
-    ]
-   }
   }
  ]
 }
