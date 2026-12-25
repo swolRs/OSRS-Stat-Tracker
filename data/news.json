@@ -1,5 +1,5 @@
 {
- "fetched": "2026-12-25T13:34:58.965Z",
+ "fetched": "2026-12-25T19:45:40.821Z",
  "source": "https://secure.runescape.com/m=news/latest_news.rss?oldschool=true",
  "items": [
   {
@@ -25,7 +25,14 @@
    "date": "2026-12-24T00:00:00.000Z",
    "category": "Community",
    "description": "Join us for a special unreleased episode of the Podcast with Mod Ash!",
-   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-24/ashpodnewsthumb.png"
+   "image": "https://cdn.runescape.com/assets/img/external/oldschool/2026/Newsposts/2026-12-24/ashpodnewsthumb.png",
+   "wiki": {
+    "title": "Update:The Official OSRS Podcast Episode 21 With Mod Ash",
+    "url": "https://oldschool.runescape.wiki/w/Update%3AThe_Official_OSRS_Podcast_Episode_21_With_Mod_Ash",
+    "sections": [],
+    "intro": "Mod Ash returns for the final episode of Season Two!",
+    "points": []
+   }
   },
   {
    "id": "https://secure.runescape.com/m=news/membership-weekend-new-and-returning-players",
