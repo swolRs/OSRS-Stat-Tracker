@@ -1,21 +1,21 @@
 {
-  "updated": "2026-12-27T23:44:52.706Z",
+  "updated": "2026-12-28T06:07:18.190Z",
   "players": [
     {
       "name": "Talented",
       "slug": "talented",
       "type": "ironman",
       "main": true,
-      "lastChecked": "2026-12-27T23:44:40.085Z",
-      "snapshots": 73
+      "lastChecked": "2026-12-28T06:07:03.028Z",
+      "snapshots": 74
     },
     {
       "name": "Matt duchene",
       "slug": "matt_duchene",
       "type": "regular",
       "main": false,
-      "lastChecked": "2026-12-27T23:44:46.509Z",
-      "snapshots": 58
+      "lastChecked": "2026-12-28T06:07:11.884Z",
+      "snapshots": 59
     }
   ]
 }
