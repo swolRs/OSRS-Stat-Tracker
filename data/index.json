@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T21:17:45.734Z",
+  "updated": "2027-01-02T02:39:31.559Z",
   "players": [
     {
       "name": "Talented",
@@ -14,8 +14,8 @@
       "slug": "matt_duchene",
       "type": "regular",
       "main": false,
-      "lastChecked": "2027-01-01T21:17:37.491Z",
-      "snapshots": 73
+      "lastChecked": "2027-01-02T02:39:18.723Z",
+      "snapshots": 74
     }
   ]
 }
